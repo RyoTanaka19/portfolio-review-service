@@ -25,7 +25,7 @@ class ReviewHelper
         return Cache::remember($cacheKey, 60 * 5, function() use ($avgColumn) {
             return Portfolio::with(['user', 'tags', 'reviews'])  // ポートフォリオに関連するデータを一緒に取得
                 ->withAvg('reviews', $avgColumn)  // 指定した評価項目の平均を取得
-                ->has('reviews')  // 少なくとも1件のレビューがあるポートフォリオをフィルタリング
+                ->whereHas('reviews', fn($q) => $q->whereNotNull($avgColumn))  // その項目の点数がある作品だけを載せる
                 ->orderByDesc("reviews_avg_{$avgColumn}")  // 指定した評価項目で降順にソート
                 ->take(10)  // 上位10件を取得
                 ->get()  // データを取得
