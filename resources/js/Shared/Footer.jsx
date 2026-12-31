@@ -1,5 +1,4 @@
 import { usePage, Link } from "@inertiajs/react";
-import { Github } from "lucide-react";
 
 export default function Footer({ className = "" }) {
     const { footer = {} } = usePage().props;
@@ -37,20 +36,6 @@ export default function Footer({ className = "" }) {
                         <Link href="/contact" className="hover:underline">
                             お問い合わせ
                         </Link>
-
-                        {/* GitHubリンク（アイコン＋文字） */}
-                        <a
-                            href="https://github.com/RyoTanaka19"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-center gap-2 text-gray-700 hover:text-black transition"
-                            aria-label="GitHub"
-                        >
-                            <div className="flex items-center justify-center w-8 h-8 rounded-full bg-black text-white hover:bg-gray-800 transition">
-                                <Github size={18} />
-                            </div>
-                            <span>GitHub</span>
-                        </a>
                     </div>
                 </div>
             </div>
