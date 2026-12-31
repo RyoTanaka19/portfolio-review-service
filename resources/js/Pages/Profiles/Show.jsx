@@ -1,5 +1,6 @@
 import React from "react";
 import { Head, usePage, Link } from "@inertiajs/react";
+import AverageRating from "@/Components/AverageRating";
 import ServiceLink from "@/Components/ServiceLink";
 import AppLayout from "@/Layouts/AppLayout";
 
@@ -13,7 +14,7 @@ export default function Show() {
         <AppLayout auth={{ user: { id: authUserId } }}>
             <Head title={`${user.name} のプロフィール`} />
 
-            <div className="min-h-screen py-10 flex flex-col items-center">
+            <div className="min-h-screen pb-10 flex flex-col items-center">
                 {/* プロフィールカード */}
                 <div className="w-full max-w-4xl p-6">
                     <div className="bg-white rounded-2xl shadow-md p-6 flex flex-col items-center gap-6">
@@ -39,20 +40,21 @@ export default function Show() {
                             </h1>
                             {isOwnProfile && (
                                 <p className="text-gray-600 mb-2">
-                                    メールアドレス: {user.email}
+                                    メールアドレス: {user.email}{" "}
+                                    <span className="inline-block text-sm">
+                                        （自分だけに表示）
+                                    </span>
                                 </p>
                             )}
                             {user.git_url && (
-                                <p className="text-blue-500 hover:underline mt-2">
-                                    GitHub:{" "}
-                                    <a
-                                        href={user.git_url}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                    >
-                                        {user.git_url}
-                                    </a>
-                                </p>
+                                <a
+                                    href={user.git_url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="mb-2 text-blue-600 hover:underline"
+                                >
+                                    GitHubを見る →
+                                </a>
                             )}
                             <p className="text-gray-500 text-sm">
                                 投稿したポートフォリオ数:{" "}
@@ -74,20 +76,27 @@ export default function Show() {
                                     ))}
                                 </div>
                             )}
+
+                            {isOwnProfile && (
+                                <Link
+                                    href="/profile"
+                                    className="mt-4 rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
+                                >
+                                    プロフィールを編集
+                                </Link>
+                            )}
                         </div>
                     </div>
                 </div>
 
                 {/* ポートフォリオ一覧 */}
-                <div className="w-full max-w-7xl mt-10 p-6 bg-blue-100 rounded-2xl">
+                <div className="w-full max-w-7xl p-6 bg-blue-100 rounded-2xl">
                     <h2
                         className={`text-2xl font-semibold mb-6 border-b pb-2 text-center ${
-                            isOwnProfile ? "text-blue-600" : "text-gray-800"
+                            isOwnProfile ? "text-blue-700" : "text-gray-800"
                         }`}
                     >
-                        {isOwnProfile
-                            ? "あなたの投稿したポートフォリオ"
-                            : `${user.name} さんの投稿したポートフォリオ`}
+                        投稿した作品
                     </h2>
 
                     {portfolios.length > 0 ? (
@@ -97,15 +106,22 @@ export default function Show() {
                                     key={p.id}
                                     className="bg-white rounded-xl shadow hover:shadow-lg transition duration-300 flex flex-col overflow-hidden"
                                 >
-                                    {p.image_url && (
-                                        <Link href={`/portfolio/${p.id}`}>
+                                    <Link
+                                        href={`/portfolio/${p.id}`}
+                                        className="flex h-48 w-full items-center justify-center overflow-hidden bg-gray-200"
+                                    >
+                                        {p.image_url ? (
                                             <img
                                                 src={p.image_url}
                                                 alt={p.title}
-                                                className="w-full h-48 object-cover"
+                                                className="h-full w-full object-cover"
                                             />
-                                        </Link>
-                                    )}
+                                        ) : (
+                                            <span className="text-gray-600">
+                                                画像はありません
+                                            </span>
+                                        )}
+                                    </Link>
 
                                     <div className="p-5 flex flex-col flex-1">
                                         <Link
@@ -114,6 +130,12 @@ export default function Show() {
                                         >
                                             {p.title}
                                         </Link>
+
+                                        <div className="mb-2">
+                                            <AverageRating
+                                                reviews={p.reviews}
+                                            />
+                                        </div>
 
                                         <ServiceLink
                                             portfolio={p}
@@ -137,34 +159,14 @@ export default function Show() {
                             ))}
                         </div>
                     ) : (
-                        <div className="flex flex-col items-center justify-center py-20">
-                            <svg
-                                className="w-16 h-16 text-gray-300 mb-4"
-                                fill="none"
-                                stroke="currentColor"
-                                viewBox="0 0 24 24"
-                                xmlns="http://www.w3.org/2000/svg"
-                            >
-                                <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3-.895 3-2-1.343-2-3-2z"
-                                />
-                                <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M12 12c-3.866 0-7 3.134-7 7h14c0-3.866-3.134-7-7-7z"
-                                />
-                            </svg>
-                            <p className="text-gray-500 text-lg mb-2 text-center">
+                        <div className="flex flex-col items-center justify-center py-12">
+                            <p className="text-gray-600 text-lg mb-2 text-center">
                                 まだポートフォリオは投稿されていません。
                             </p>
                             {isOwnProfile && (
                                 <Link
                                     href="/portfolios/create"
-                                    className="mt-2 px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition"
+                                    className="mt-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
                                 >
                                     ポートフォリオを作成する
                                 </Link>

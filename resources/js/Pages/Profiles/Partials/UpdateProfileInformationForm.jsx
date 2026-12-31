@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import ImageInput from "@/Components/ImageInput";
 import InputError from "@/Components/InputError";
 import InputLabel from "@/Components/InputLabel";
 import PrimaryButton from "@/Components/PrimaryButton";
@@ -14,7 +15,7 @@ export default function UpdateProfileInformation({
 }) {
     const { user, allTags = [], userProfileImageUrl } = usePage().props;
 
-    const { data, setData, errors, processing } = useForm({
+    const { data, setData, errors } = useForm({
         _method: "patch",
         name: user.name,
         email: user.email,
@@ -23,9 +24,20 @@ export default function UpdateProfileInformation({
         git_url: user.git_url || "",
     });
 
-    const [previewImage, setPreviewImage] = useState(
+    const [savedImageUrl, setSavedImageUrl] = useState(
         userProfileImageUrl || null
     );
+    const [imageRemoved, setImageRemoved] = useState(false); // 保存してある画像を外したか
+    const [saving, setSaving] = useState(false);
+
+    // エラーの文を出し、最初に直す欄を選んだ状態にする
+    const showErrors = (newErrors) => {
+        setLocalErrors(newErrors);
+        const first = ["name", "email", "git_url", "profile_image"].find(
+            (field) => newErrors[field]
+        );
+        if (first) document.getElementById(first)?.focus();
+    };
     const [flashMessage, setFlashMessage] = useState(null); // { message: "", type: "success" | "error" }
     const [localErrors, setLocalErrors] = useState({});
 
@@ -40,14 +52,6 @@ export default function UpdateProfileInformation({
         }
     };
 
-    const handleImageChange = (e) => {
-        const file = e.target.files[0];
-        if (file) {
-            setData("profile_image", file);
-            setPreviewImage(URL.createObjectURL(file));
-        }
-    };
-
     const submit = async (e) => {
         e.preventDefault();
 
@@ -55,7 +59,7 @@ export default function UpdateProfileInformation({
         if (!data.name.trim()) validationErrors.name = "名前を入力してください";
         if (!data.email.trim())
             validationErrors.email = "メールアドレスを入力してください";
-        setLocalErrors(validationErrors);
+        showErrors(validationErrors);
         if (Object.keys(validationErrors).length > 0) {
             setFlashMessage({
                 message: "入力内容にエラーがあります",
@@ -64,6 +68,7 @@ export default function UpdateProfileInformation({
             return;
         }
 
+        setSaving(true);
         try {
             const formData = new FormData();
             formData.append("_method", "patch");
@@ -73,6 +78,7 @@ export default function UpdateProfileInformation({
             formData.append("git_url", data.git_url);
             if (data.profile_image)
                 formData.append("profile_image", data.profile_image);
+            else if (imageRemoved) formData.append("delete_profile_image", "1");
 
             const response = await axios.post(
                 route("profile.update"),
@@ -82,8 +88,8 @@ export default function UpdateProfileInformation({
             if (response.data.success) {
                 const updatedUser = response.data.user;
 
-                if (response.data.profileImageUrl)
-                    setPreviewImage(response.data.profileImageUrl);
+                setSavedImageUrl(response.data.profileImageUrl);
+                setImageRemoved(false);
 
                 setData({
                     _method: "patch",
@@ -114,7 +120,7 @@ export default function UpdateProfileInformation({
             console.error(error);
             if (error.response && error.response.status === 422) {
                 const serverErrors = error.response.data.errors || {};
-                setLocalErrors(serverErrors);
+                showErrors(serverErrors);
                 setFlashMessage({
                     message: "入力内容にエラーがあります",
                     type: "error",
@@ -127,6 +133,8 @@ export default function UpdateProfileInformation({
                     type: "error",
                 });
             }
+        } finally {
+            setSaving(false);
         }
     };
 
@@ -156,9 +164,10 @@ export default function UpdateProfileInformation({
             >
                 {/* 名前 */}
                 <div>
-                    <InputLabel htmlFor="name" value="名前" />
+                    <InputLabel htmlFor="name" value="名前" required />
                     <TextInput
                         id="name"
+                        aria-invalid={Boolean(localErrors.name)}
                         className="mt-1 block w-full"
                         value={data.name}
                         onChange={(e) => setData("name", e.target.value)}
@@ -172,9 +181,10 @@ export default function UpdateProfileInformation({
 
                 {/* メール */}
                 <div>
-                    <InputLabel htmlFor="email" value="メールアドレス" />
+                    <InputLabel htmlFor="email" value="メールアドレス" required />
                     <TextInput
                         id="email"
+                        aria-invalid={Boolean(localErrors.email)}
                         type="email"
                         className="mt-1 block w-full"
                         value={data.email}
@@ -192,6 +202,7 @@ export default function UpdateProfileInformation({
                     <InputLabel htmlFor="git_url" value="GitHub URL" />
                     <TextInput
                         id="git_url"
+                        aria-invalid={Boolean(localErrors.git_url)}
                         type="url"
                         className="mt-1 block w-full"
                         value={data.git_url}
@@ -206,48 +217,36 @@ export default function UpdateProfileInformation({
 
                 {/* プロフィール画像 */}
                 <div>
-                    <InputLabel
-                        htmlFor="profile_image"
-                        value="プロフィール画像"
-                    />
-                    <div className="mt-2">
-                        <input
-                            id="profile_image"
-                            type="file"
-                            accept="image/*"
-                            onChange={handleImageChange}
-                            className="mt-2"
-                        />
-                    </div>
-                    {previewImage && (
-                        <div className="mt-2">
-                            <img
-                                src={previewImage}
-                                alt="プロフィールプレビュー"
-                                className="h-24 w-24 rounded-full object-cover border"
-                            />
-                        </div>
-                    )}
-                    <InputError
-                        className="mt-2"
-                        message={
-                            errors.profile_image || localErrors.profile_image
-                        }
+                    <ImageInput
+                        id="profile_image"
+                        label="プロフィール画像"
+                        labelClassName="mb-1 text-sm font-medium text-gray-700"
+                        file={data.profile_image}
+                        savedUrl={imageRemoved ? null : savedImageUrl}
+                        onChange={(file) => {
+                            setData("profile_image", file);
+                            setImageRemoved(true);
+                        }}
+                        error={localErrors.profile_image}
+                        round
                     />
                 </div>
 
                 {/* タグ選択 */}
                 <div>
-                    <InputLabel htmlFor="tags" value="タグ" />
+                    <p className="text-sm font-medium text-gray-700">
+                        使っている技術のタグ
+                    </p>
                     <div className="mt-2 flex flex-wrap gap-2">
                         {allTags.map((tag) => (
                             <button
                                 key={tag.id}
                                 type="button"
                                 onClick={() => toggleTag(tag.id)}
+                                aria-pressed={data.tags.includes(tag.id)}
                                 className={`px-3 py-1 rounded-full border ${
                                     data.tags.includes(tag.id)
-                                        ? "bg-green-400 text-white border-green-400"
+                                        ? "bg-green-700 text-white border-green-700"
                                         : "bg-white text-gray-700 border-gray-300"
                                 } text-sm`}
                             >
@@ -261,11 +260,17 @@ export default function UpdateProfileInformation({
                 {/* 保存 */}
                 <div className="flex items-center gap-4">
                     <PrimaryButton
-                        disabled={processing}
-                        className="bg-blue-500 hover:bg-blue-600 text-white"
+                        disabled={saving}
+                        className="bg-blue-600 hover:bg-blue-700 text-white"
                     >
-                        保存
+                        {saving ? "保存中…" : "保存"}
                     </PrimaryButton>
+                    <Link
+                        href={route("profile.show", user.id)}
+                        className="rounded-md border border-gray-400 bg-white px-4 py-2 text-xs font-semibold tracking-widest text-gray-700 hover:bg-gray-100"
+                    >
+                        マイページに戻る
+                    </Link>
                 </div>
             </form>
         </section>

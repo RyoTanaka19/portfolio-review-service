@@ -6,8 +6,19 @@ const TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX_BYTES = 2 * 1024 * 1024;
 
 // 画像を1枚選ぶ欄。押すか、画像をドラッグして入れる
-// 「×」では画面から外すだけで、保存した画像は、フォームを送ったときにサーバーで消す
-export default function ImageInput({ label, file, savedUrl, onChange, error }) {
+// round：丸く表示する画像（プロフィール）のとき。children：画像を選んでいないときに出す説明
+// 外すときは画面から消すだけで、保存した画像は、フォームを送ったときにサーバーで消す
+export default function ImageInput({
+    id,
+    label,
+    labelClassName = "mb-2 text-lg font-semibold",
+    file,
+    savedUrl,
+    onChange,
+    error,
+    round = false,
+    children,
+}) {
     const inputId = useId();
     const [preview, setPreview] = useState(null);
     const [dragging, setDragging] = useState(false);
@@ -35,27 +46,72 @@ export default function ImageInput({ label, file, savedUrl, onChange, error }) {
         }
     };
 
+    const remove = () => {
+        setLocalError("");
+        onChange(null);
+    };
+
+    const input = (
+        <input
+            id={inputId}
+            type="file"
+            accept={TYPES.join(",")}
+            onChange={(e) => {
+                select(e.target.files[0]);
+                e.target.value = ""; // 同じ画像をもう一度選べるようにする
+            }}
+            className="sr-only"
+        />
+    );
+
     const image = preview || savedUrl;
     const message = localError || error;
 
     return (
-        <div>
-            <p className="mb-2 text-lg font-semibold">{label}</p>
+        <div
+            id={id}
+            role="group"
+            aria-label={label}
+            tabIndex={-1}
+            className="focus:outline-none"
+        >
+            <p className={labelClassName}>{label}</p>
 
-            {image ? (
-                // 一覧のカードと同じ見え方で確認できるようにする
-                <div className="relative h-48 w-full max-w-sm overflow-hidden rounded-lg border border-gray-300">
+            {image && round ? (
+                <div className="flex items-center gap-4">
                     <img
                         src={image}
                         alt="選んだ画像"
-                        className="h-full w-full object-cover"
+                        className="h-24 w-24 shrink-0 rounded-full border border-gray-300 object-cover"
+                    />
+                    <div className="flex flex-col items-stretch gap-2 text-center text-sm">
+                        <label
+                            htmlFor={inputId}
+                            className="cursor-pointer rounded border border-blue-600 bg-white px-3 py-1.5 text-blue-700 focus-within:ring-2 focus-within:ring-blue-500 hover:bg-blue-50"
+                        >
+                            画像を変更
+                            {input}
+                        </label>
+                        <button
+                            type="button"
+                            onClick={remove}
+                            className="rounded border border-gray-400 bg-white px-3 py-1.5 text-gray-700 hover:bg-gray-100"
+                        >
+                            画像を外す
+                        </button>
+                    </div>
+                </div>
+            ) : image ? (
+                // 一覧のカードと同じ見え方で確認できるようにする
+                <div className="relative h-48 w-full max-w-sm">
+                    <img
+                        src={image}
+                        alt="選んだ画像"
+                        className="h-full w-full rounded-lg border border-gray-300 object-cover"
                     />
                     <button
                         type="button"
-                        onClick={() => {
-                            setLocalError("");
-                            onChange(null);
-                        }}
+                        onClick={remove}
                         aria-label="画像を外す"
                         className="absolute right-2 top-2 rounded-full bg-black/70 p-2 text-white hover:bg-black"
                     >
@@ -87,21 +143,15 @@ export default function ImageInput({ label, file, savedUrl, onChange, error }) {
                         aria-hidden="true"
                     />
                     <span className="font-medium text-gray-700">
-                        クリックまたはドラッグで追加
+                        <span className="sm:hidden">タップして追加</span>
+                        <span className="hidden sm:inline">
+                            クリックまたはドラッグで追加
+                        </span>
                     </span>
                     <span className="text-sm text-gray-600">
                         JPEG・PNG（2MBまで）
                     </span>
-                    <input
-                        id={inputId}
-                        type="file"
-                        accept={TYPES.join(",")}
-                        onChange={(e) => {
-                            select(e.target.files[0]);
-                            e.target.value = ""; // 同じ画像をもう一度選べるようにする
-                        }}
-                        className="sr-only"
-                    />
+                    {input}
                 </label>
             )}
 
@@ -110,13 +160,7 @@ export default function ImageInput({ label, file, savedUrl, onChange, error }) {
                     {message}
                 </p>
             )}
-            {!image && (
-                <p className="mt-2 text-sm leading-relaxed text-gray-600">
-                    選ばなくても投稿できます。
-                    <br />
-                    その場合は、作品のサイトに設定されている画像（SNSにURLを貼ったときに出る画像）を自動で表示します。
-                </p>
-            )}
+            {!image && children}
         </div>
     );
 }

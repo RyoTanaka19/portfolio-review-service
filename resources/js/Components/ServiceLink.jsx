@@ -2,7 +2,7 @@
 export default function ServiceLink({
     portfolio,
     className = "", // 配置（余白など）
-    linkClassName = "text-sm text-blue-500 hover:underline",
+    linkClassName = "text-sm text-blue-600 hover:underline",
     children = "サイトを見る →",
 }) {
     if (!portfolio.service_url) return null;

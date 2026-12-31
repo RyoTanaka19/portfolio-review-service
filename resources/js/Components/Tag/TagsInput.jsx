@@ -5,8 +5,9 @@ import axios from "axios";
  * props:
  *  - value: [{id, name}, ...] (初期選択タグ)
  *  - onChange: function(selectedTagsArray)
+ *  - inputProps: 入力欄に渡す設定（id・枠の見た目・エラーとの結びつけ）
  */
-export default function TagsInput({ value = [], onChange }) {
+export default function TagsInput({ value = [], onChange, inputProps = {} }) {
     const [allTags, setAllTags] = useState([]);
     const [selected, setSelected] = useState(value);
     const [query, setQuery] = useState("");
@@ -55,30 +56,40 @@ export default function TagsInput({ value = [], onChange }) {
 
     // ドロップダウンに表示するタグをフィルタ
     const filtered = allTags
-        .filter((t) => !selected.some((s) => s.id === t.id))
+        .filter((t) => !selected.some((s) => s.name === t.name)) // 編集のとき、選択済みのタグにはidがない
         .filter((t) =>
             query ? t.name.toLowerCase().includes(query.toLowerCase()) : true
         );
 
     // タグ選択
     const toggleTag = (tag) => {
-        if (!selected.some((s) => s.id === tag.id)) {
+        if (!selected.some((s) => s.name === tag.name)) {
             setSelected([...selected, tag]);
         }
         setQuery("");
+        setOpen(false);
     };
 
     // タグ削除
     const removeTag = (tag) => {
-        setSelected(
-            selected.filter((s) =>
-                tag.id ? s.id !== tag.id : s.name !== tag.name
-            )
-        );
+        setSelected(selected.filter((s) => s.name !== tag.name));
     };
 
     return (
-        <div ref={rootRef} className="relative">
+        <div
+            ref={rootRef}
+            className="relative"
+            onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
+            // キーボードでほかの欄へ移ったときに閉じる（移り先が分からないときは、候補を押せるように閉じない）
+            onBlur={(e) => {
+                if (
+                    e.relatedTarget &&
+                    !e.currentTarget.contains(e.relatedTarget)
+                ) {
+                    setOpen(false);
+                }
+            }}
+        >
             {/* 選択済みタグ */}
             <div className="flex flex-wrap gap-2 mb-2">
                 {selected.map((tag) => (
@@ -91,7 +102,7 @@ export default function TagsInput({ value = [], onChange }) {
                             type="button"
                             onClick={() => removeTag(tag)}
                             className="ml-2 text-sm leading-none"
-                            aria-label={`remove-${tag.name}`}
+                            aria-label={`${tag.name}を外す`}
                         >
                             ×
                         </button>
@@ -106,10 +117,22 @@ export default function TagsInput({ value = [], onChange }) {
                     setQuery(e.target.value);
                     setOpen(true);
                 }}
-                onFocus={() => setOpen(true)}
+                // エラーのときは、候補でエラーの文を隠さないよう、押すか文字を入れるまで開かない
+                onFocus={() => !inputProps["aria-invalid"] && setOpen(true)}
+                onClick={() => setOpen(true)}
+                onKeyDown={(e) => {
+                    // Enterで投稿せず、同じ名前のタグか、候補の一番上を選ぶ（日本語の変換中のEnterは除く）
+                    if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+                    e.preventDefault();
+                    if (!query || filtered.length === 0) return;
+                    const name = query.trim().toLowerCase();
+                    toggleTag(
+                        filtered.find((t) => t.name.toLowerCase() === name) ??
+                            filtered[0]
+                    );
+                }}
                 placeholder="タグを選択"
-                className="w-full border px-3 py-2 rounded cursor-pointer"
-                readOnly={false}
+                {...inputProps}
             />
 
             {/* ドロップダウン */}

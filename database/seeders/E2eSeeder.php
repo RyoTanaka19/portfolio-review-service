@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Access;
 use App\Models\Portfolio;
 use App\Models\Review;
 use App\Models\ReviewSummary;
@@ -29,6 +30,8 @@ class E2eSeeder extends Seeder
         $reviewer = User::factory()->create(['name' => '見本評価者', 'email' => 'reviewer@example.com']);
 
         User::factory()->create(['name' => 'Googleの人', 'email' => 'google@example.com', 'social_id' => 'google-1']);
+        User::factory()->create(['name' => '名前を変える人', 'email' => 'editor@example.com']);
+        Tag::create(['name' => '見本の技術', 'type' => 'user']);
 
         // PHPの作品を11件（2ページになる数）と、Rubyの作品を2件
         foreach (range(1, 13) as $i) {
@@ -42,6 +45,8 @@ class E2eSeeder extends Seeder
         }
 
         Review::create(['user_id' => $reviewer->id, 'portfolio_id' => 2, 'rating' => 4, 'technical' => 4]);
+
+        Access::create(['user_id' => $reviewer->id, 'portfolio_id' => 2, 'accessed_at' => now('Asia/Tokyo')->subDays(3)->toDateString()]);
 
         // 前に作ったまとめ（そのあとレビューが変わったことにして、作り直せる状態にする）
         ReviewSummary::create([

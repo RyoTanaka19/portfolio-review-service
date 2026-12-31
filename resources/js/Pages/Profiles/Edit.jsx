@@ -10,6 +10,7 @@ export default function Edit({ mustVerifyEmail, status, usesGoogle }) {
     return (
         <AppLayout>
             <Head title="プロフィール編集" />
+            <h1 className="sr-only">プロフィール編集</h1>
 
             <div className="py-12 min-h-screen">
                 <div className="mx-auto max-w-7xl space-y-6 sm:px-6 lg:px-8">

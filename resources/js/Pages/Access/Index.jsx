@@ -1,24 +1,18 @@
-import React from "react";
-import { Head } from "@inertiajs/react";
+import { Head, Link } from "@inertiajs/react";
 import AppLayout from "@/Layouts/AppLayout";
 import { Line, Bar } from "react-chartjs-2";
 import {
     Chart as ChartJS,
-    Title,
     Tooltip,
-    Legend,
     CategoryScale,
     LinearScale,
     PointElement,
     LineElement,
     BarElement,
 } from "chart.js";
-import { FaChartLine, FaTags } from "react-icons/fa";
 
 ChartJS.register(
-    Title,
     Tooltip,
-    Legend,
     CategoryScale,
     LinearScale,
     PointElement,
@@ -26,147 +20,183 @@ ChartJS.register(
     BarElement
 );
 
-export default function Index({ portfolio, accessData, tagAccessData }) {
-    // --- 日別アクセス数（折れ線） ---
-    const lineLabels = accessData.map((item) => item.accessed_at);
-    const lineCounts = accessData.map((item) => item.count);
+const COLOR = "#2563eb"; // ほかの画面の青（blue-600）と同じ
 
+// 人数の目盛り（1人未満には区切らない）
+const peopleScale = {
+    beginAtZero: true,
+    suggestedMax: 3,
+    ticks: { precision: 0, callback: (value) => `${value}人` },
+    grid: { color: "#e5e7eb" },
+};
+
+// 「2026-12-28」を「12/28」にする
+const shortDate = (date) => date.slice(5).split("-").map(Number).join("/");
+
+function Card({ title, note, children }) {
+    return (
+        <section className="rounded-lg bg-white p-5 shadow sm:p-8">
+            <h2 className="text-xl font-bold text-gray-800">{title}</h2>
+            <p className="mb-6 mt-1 text-sm text-gray-600">{note}</p>
+            {children}
+        </section>
+    );
+}
+
+const Empty = ({ children }) => (
+    <p className="py-10 text-center text-gray-600">{children}</p>
+);
+
+// 作品のサイトを開いた人数を、投稿者だけに見せる画面
+export default function Index({
+    portfolio,
+    accessData,
+    totalUsers,
+    tagAccessData,
+}) {
     const lineData = {
-        labels: lineLabels,
+        labels: accessData.map((item) => shortDate(item.accessed_at)),
         datasets: [
             {
-                label: "日別ユーザーアクセス数",
-                data: lineCounts,
-                borderColor: "blue",
-                backgroundColor: "lightblue",
-                fill: false,
-                tension: 0.3,
+                data: accessData.map((item) => item.count),
+                borderColor: COLOR,
+                backgroundColor: COLOR,
                 borderWidth: 2,
-                pointRadius: 4,
+                // 日数が多いときは、点が重なって見づらいため出さない
+                pointRadius: accessData.length > 60 ? 0 : 3,
                 pointHoverRadius: 6,
             },
         ],
     };
-
     const lineOptions = {
         responsive: true,
         maintainAspectRatio: false,
+        interaction: { mode: "index", intersect: false },
         plugins: {
-            legend: { display: true, position: "top" },
-            title: {
-                display: true,
-                text: "日別アクセス数",
-                font: { size: 18 },
+            tooltip: {
+                displayColors: false,
+                callbacks: {
+                    title: ([item]) => accessData[item.dataIndex].accessed_at,
+                    label: (item) => `${item.parsed.y}人`,
+                },
             },
-            tooltip: { mode: "index", intersect: false },
         },
-        interaction: { mode: "nearest", axis: "x", intersect: false },
         scales: {
             x: {
-                offset: false, // 左端にデータを寄せる
-                ticks: {
-                    maxRotation: 45,
-                    minRotation: 0,
-                    autoSkip: true,
-                    maxTicksLimit: 10,
-                },
-                grid: { color: "#e0e0e0" },
+                ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 8 },
+                grid: { display: false },
             },
-            y: {
-                beginAtZero: true,
-                precision: 0,
-                grid: { color: "#f0f0f0" },
-            },
+            y: peopleScale,
         },
     };
 
-    // --- タグ別アクセス数（横棒グラフ） ---
     const barData = {
         labels: tagAccessData.map((tag) => tag.tag_name),
         datasets: [
             {
-                label: "アクセスユーザー数",
                 data: tagAccessData.map((tag) => tag.user_count),
-                backgroundColor: "rgba(75, 192, 192, 0.6)",
-                borderColor: "rgba(75, 192, 192, 1)",
-                borderWidth: 1,
+                backgroundColor: COLOR,
+                borderRadius: 4,
+                maxBarThickness: 24,
             },
         ],
     };
-
     const barOptions = {
-        indexAxis: "y", // 横棒グラフにする
+        indexAxis: "y",
         responsive: true,
         maintainAspectRatio: false,
         plugins: {
-            legend: { display: true, position: "top" },
-            title: {
-                display: true,
-                text: "タグ別アクセス数",
-                font: { size: 18 },
-            },
             tooltip: {
-                callbacks: {
-                    label: (context) =>
-                        `${context.dataset.label}: ${context.parsed.x}人`,
-                },
+                displayColors: false,
+                callbacks: { label: (item) => `${item.parsed.x}人` },
             },
         },
-        scales: {
-            x: {
-                beginAtZero: true,
-                title: { display: true, text: "ユーザー数" },
-                precision: 0,
-            },
-            y: { title: { display: true, text: "タグ" } },
-        },
+        scales: { x: peopleScale, y: { grid: { display: false } } },
     };
-
-    const EmptyMessageBox = ({ icon, message }) => (
-        <div className="flex flex-col items-center justify-center h-64 bg-white rounded shadow">
-            <div className="text-4xl text-gray-400 mb-4">{icon}</div>
-            <p className="text-gray-500 text-lg text-center px-4">{message}</p>
-        </div>
-    );
 
     return (
         <AppLayout>
             <Head title={`${portfolio.title} のアクセス分析`} />
-            <div className="max-w-4xl mx-auto py-10 px-4 space-y-12">
-                <h1 className="text-3xl font-bold mb-6 text-center text-blue-500">
-                    {portfolio.title} のアクセス分析
+            <div className="mx-auto max-w-4xl space-y-6 px-4 py-10">
+                <h1 className="break-words text-center text-2xl font-bold text-blue-600 sm:text-3xl">
+                    {portfolio.title}
+                    <span className="inline-block">のアクセス分析</span>
                 </h1>
 
-                {/* 日別アクセス数グラフ */}
-                <div>
-                    {accessData.length > 0 ? (
-                        <Line
-                            data={lineData}
-                            options={lineOptions}
-                            className="h-80"
-                        />
-                    ) : (
-                        <EmptyMessageBox
-                            icon={<FaChartLine />}
-                            message="アクセスデータがまだありません"
-                        />
-                    )}
+                <div className="rounded-lg bg-white p-5 text-center shadow sm:p-8">
+                    <p className="text-gray-700">
+                        これまでにサイトを開いた人
+                        <span className="mt-1 block text-4xl font-bold text-gray-900">
+                            {totalUsers}
+                            <span className="ml-1 text-lg">人</span>
+                        </span>
+                    </p>
+                    <p className="mt-3 text-sm leading-relaxed text-gray-600">
+                        ログインしている人だけを数えています（自分は含みません）。
+                        <br />
+                        同じ人が何回開いても、1人と数えます。
+                    </p>
                 </div>
 
-                {/* タグ別アクセス数グラフ */}
-                <div>
-                    {tagAccessData.length > 0 ? (
-                        <Bar
-                            data={barData}
-                            options={barOptions}
-                            className="h-96"
-                        />
+                <Card
+                    title="日ごとの人数"
+                    note="その日に、作品のサイトを開いた人の数です。"
+                >
+                    {accessData.length > 0 ? (
+                        <div className="h-72">
+                            <Line
+                                data={lineData}
+                                options={lineOptions}
+                                role="img"
+                                aria-label={`日ごとの人数の折れ線グラフ。${accessData
+                                    .filter((item) => item.count > 0)
+                                    .slice(-10)
+                                    .map(
+                                        (item) =>
+                                            `${item.accessed_at}は${item.count}人`
+                                    )
+                                    .join("、")}`}
+                            />
+                        </div>
                     ) : (
-                        <EmptyMessageBox
-                            icon={<FaTags />}
-                            message="タグ別アクセスデータがまだありません"
-                        />
+                        <Empty>まだ、だれもサイトを開いていません</Empty>
                     )}
+                </Card>
+
+                <Card
+                    title="使っている技術ごとの人数"
+                    note="サイトを開いた人が、プロフィールに登録している技術のタグです。"
+                >
+                    {tagAccessData.length > 0 ? (
+                        <div
+                            style={{ height: tagAccessData.length * 40 + 40 }}
+                        >
+                            <Bar
+                                data={barData}
+                                options={barOptions}
+                                role="img"
+                                aria-label={`使っている技術ごとの人数の棒グラフ。${tagAccessData
+                                    .map(
+                                        (tag) =>
+                                            `${tag.tag_name}は${tag.user_count}人`
+                                    )
+                                    .join("、")}`}
+                            />
+                        </div>
+                    ) : (
+                        <Empty>
+                            使っている技術のタグを登録した人は、まだ開いていません
+                        </Empty>
+                    )}
+                </Card>
+
+                <div className="text-center">
+                    <Link
+                        href={`/portfolio/${portfolio.id}`}
+                        className="inline-block rounded bg-blue-600 px-6 py-2 text-white hover:bg-blue-700"
+                    >
+                        作品の詳細に戻る
+                    </Link>
                 </div>
             </div>
         </AppLayout>
