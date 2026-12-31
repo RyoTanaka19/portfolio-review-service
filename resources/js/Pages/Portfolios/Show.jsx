@@ -1,5 +1,6 @@
-import React from "react";
 import { Head, Link } from "@inertiajs/react";
+import { FaXTwitter } from "react-icons/fa6";
+import shareToX from "@/shareToX";
 import ReviewIndex from "@/Pages/Portfolios/Partials/PortfolioReviews";
 import ServiceLink from "@/Components/ServiceLink";
 import AppLayout from "@/Layouts/AppLayout";
@@ -16,21 +17,35 @@ export default function Show({
             <Head title={portfolio.title} />
             <div className="flex flex-col flex-1">
                 <div className="flex-1 flex justify-center py-10 px-4">
-                    <div className="w-full max-w-3xl bg-white rounded-lg shadow-md p-8">
+                    <div className="w-full max-w-3xl bg-white rounded-lg shadow-md p-5 sm:p-8">
                         {/* タイトル */}
-                        <h1 className="text-3xl font-bold mb-6 text-center text-gray-800">
-                            {/* アクセス分析は、投稿者だけが見られる */}
-                            {auth?.user?.id === portfolio.user_id ? (
-                                <Link
-                                    href={`/portfolio/${portfolio.id}/accesses`}
-                                    className="hover:underline text-blue-600"
-                                >
-                                    {portfolio.title}
-                                </Link>
-                            ) : (
-                                portfolio.title
-                            )}
+                        <h1 className="text-3xl font-bold mb-6 break-words text-center text-gray-800">
+                            {portfolio.title}
                         </h1>
+
+                        {/* 投稿者だけに出すボタン */}
+                        {auth?.user?.id === portfolio.user_id && (
+                            <div className="mb-6 flex flex-wrap justify-center gap-3">
+                                {[
+                                    [
+                                        "アクセス分析を見る →",
+                                        `/portfolio/${portfolio.id}/accesses`,
+                                    ],
+                                    [
+                                        "作品を編集",
+                                        `/portfolios/${portfolio.id}/edit`,
+                                    ],
+                                ].map(([label, href]) => (
+                                    <Link
+                                        key={href}
+                                        href={href}
+                                        className="rounded border border-blue-600 bg-white px-4 py-2 text-blue-700 hover:bg-blue-50"
+                                    >
+                                        {label}
+                                    </Link>
+                                ))}
+                            </div>
+                        )}
 
                         {/* OGP画像 */}
                         <div className="mb-6 flex justify-center">
@@ -42,20 +57,35 @@ export default function Show({
                                 />
                             ) : (
                                 <div className="w-full max-w-md h-48 flex items-center justify-center bg-gray-200 rounded">
-                                    <span className="text-gray-500 text-base">
+                                    <span className="text-gray-600 text-base">
                                         画像はありません
                                     </span>
                                 </div>
                             )}
                         </div>
 
+                        {/* 作品のサイトへの入口 */}
+                        {portfolio.service_url && (
+                            <div className="mb-8 text-center">
+                                <ServiceLink
+                                    portfolio={portfolio}
+                                    linkClassName="inline-block rounded bg-blue-600 px-8 py-3 font-semibold text-white hover:bg-blue-700"
+                                />
+                                {!portfolio.service_closed && (
+                                    <p className="mt-2 break-all text-sm text-gray-600">
+                                        {portfolio.service_url}
+                                    </p>
+                                )}
+                            </div>
+                        )}
+
                         {/* 作品説明 */}
                         {portfolio.description && (
-                            <div className="mb-2">
+                            <div className="mb-6">
                                 <h2 className="text-xl font-semibold mb-1 text-gray-700">
                                     作品説明
                                 </h2>
-                                <p className="text-gray-600">
+                                <p className="whitespace-pre-wrap break-words text-gray-600">
                                     {portfolio.description}
                                 </p>
                             </div>
@@ -78,21 +108,6 @@ export default function Show({
                             </div>
                         )}
 
-                        {/* 作品URL */}
-                        {portfolio.service_url && (
-                            <div className="mb-6">
-                                <h2 className="text-xl font-semibold mb-2 text-gray-700">
-                                    作品URL
-                                </h2>
-                                <ServiceLink
-                                    portfolio={portfolio}
-                                    linkClassName="text-blue-500 hover:underline break-all"
-                                >
-                                    {portfolio.service_url}
-                                </ServiceLink>
-                            </div>
-                        )}
-
                         {/* GitHub URL */}
                         {portfolio.repository_url && (
                             <div className="mb-6">
@@ -103,7 +118,7 @@ export default function Show({
                                     href={portfolio.repository_url}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="text-blue-500 hover:underline break-all"
+                                    className="text-blue-600 hover:underline break-all"
                                 >
                                     {portfolio.repository_url}
                                 </a>
@@ -129,44 +144,38 @@ export default function Show({
                             </div>
                         )}
 
-                        {/* レビュー */}
-                        {auth?.user ? (
-                            <ReviewIndex
-                                portfolio={portfolio}
-                                reviewSummary={reviewSummary}
-                                auth={auth}
-                                errors={errors}
-                                flash={flash}
-                            />
-                        ) : (
-                            <div className="text-center text-gray-600 mt-8">
+                        {/* レビュー（読むのは誰でもでき、書くにはログインが必要） */}
+                        <ReviewIndex
+                            portfolio={portfolio}
+                            reviewSummary={reviewSummary}
+                            auth={auth}
+                            errors={errors}
+                            flash={flash}
+                        />
+                        {!auth?.user && (
+                            <div className="mb-6 text-center">
                                 <Link
-                                    href={route("login")}
-                                    className="text-blue-500 hover:underline"
+                                    href={route("login", {
+                                        portfolio: portfolio.id,
+                                    })}
+                                    className="text-blue-600 hover:underline"
                                 >
                                     レビューを投稿するにはログインしてください
                                 </Link>
                             </div>
                         )}
 
-                        {/* Twitterシェアボタン */}
+                        {/* Xでシェアするボタン */}
                         {auth?.user && !portfolio.service_closed && (
                             <div className="mb-6 text-center">
                                 <a
-                                    href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(
-                                        `${portfolio.title}\n\n${
-                                            portfolio.description ?? ""
-                                        }\n作成者: ${
-                                            portfolio.user_name ?? "不明"
-                                        }`
-                                    )}&url=${encodeURIComponent(
-                                        portfolio.service_url
-                                    )}`}
+                                    href={shareToX(portfolio)}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="inline-block px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
+                                    className="inline-flex items-center gap-2 rounded-full bg-black px-5 py-2 font-semibold text-white hover:bg-gray-800"
                                 >
-                                    Twitterでシェア
+                                    <FaXTwitter aria-hidden="true" />
+                                    Xでシェア
                                 </a>
                             </div>
                         )}
@@ -175,7 +184,7 @@ export default function Show({
                         <div className="text-center mt-8">
                             <Link
                                 href="/portfolios"
-                                className="inline-block px-6 py-2 bg-purple-500 text-white rounded hover:bg-purple-600"
+                                className="inline-block px-6 py-2 bg-purple-600 text-white rounded hover:bg-purple-700"
                             >
                                 一覧に戻る
                             </Link>

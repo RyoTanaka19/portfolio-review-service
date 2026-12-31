@@ -125,17 +125,19 @@ test("ランキングにレビューの件数が出る", async ({ page }) => {
 test("レビューを書いて、作者が確認済みにできる", async ({ page, browser }) => {
     await login(page, "reviewer");
     await page.goto("/portfolio/1");
-    await expect(page.getByRole("link", { name: "見本の作品1" })).toHaveCount(0); // アクセス分析は作者だけ
+    await expect(page.getByRole("link", { name: "アクセス分析を見る" })).toHaveCount(0); // アクセス分析は作者だけ
 
     // 長すぎるコメントは、理由が出る
-    await page.locator("form textarea").fill("あ".repeat(1001));
-    await page.locator("form select").first().selectOption("5");
-    await page.getByRole("button", { name: "レビュー", exact: true }).click();
+    await page.getByLabel("コメント").fill("あ".repeat(1001));
+    await expect(page.getByRole("button", { name: "レビューを投稿", exact: true })).toBeDisabled(); // 点数を選ぶまで押せない
+    await page.getByLabel("技術力").selectOption("5");
+    await page.getByRole("button", { name: "レビューを投稿", exact: true }).click();
     await expect(page.getByText("1000 文字以下で入力してください")).toBeVisible();
 
     await page.locator("form textarea").fill("使いやすいです");
-    await page.getByRole("button", { name: "レビュー", exact: true }).click();
+    await page.getByRole("button", { name: "レビューを投稿", exact: true }).click();
     await expect(page.getByText("レビュー済みです")).toBeVisible();
+    await expect(page.getByText("評価: 5.0 / 5")).toBeVisible();
 
     const ownerPage = await (await browser.newContext()).newPage();
     await login(ownerPage, "owner");
@@ -148,6 +150,67 @@ test("レビューを書いて、作者が確認済みにできる", async ({ pa
 
     await page.reload();
     await expect(page.getByText("作成者が確認済み")).toBeVisible();
+});
+
+test("詳細画面で、改行を残した説明・サイトへの入口・Xの共有・アクセス分析を使える", async ({ page }) => {
+    await login(page, "owner");
+    await page.goto("/portfolios/11/edit");
+    await page.getByLabel("作品説明").fill(`1行目\n2行目${"長い説明です。".repeat(60)}`);
+    await page.getByRole("button", { name: "更新", exact: true }).click();
+    await page.waitForURL("**/portfolios");
+
+    await page.goto("/portfolio/11");
+    expect(await page.getByText("1行目").innerText()).toMatch(/1行目\s*\n2行目/);
+    await expect(page.getByText("まだ、レビューがありません")).toBeVisible();
+    await expect(page.getByRole("link", { name: "サイトを見る →" })).toHaveAttribute("href", "/portfolio/11/visit");
+
+    // Xの投稿は、日本語で約140文字までに収める
+    const share = new URL(await page.getByRole("link", { name: "Xでシェア" }).getAttribute("href"));
+    const text = share.searchParams.get("text");
+    expect(share.host).toBe("x.com");
+    expect(text).toContain("見本の作品11\n\n1行目\n2行目");
+    expect(text).toContain("…\n作成者: 見本作者");
+    expect(text.length).toBeLessThan(140);
+
+    await expect(page.getByRole("link", { name: "作品を編集" })).toHaveAttribute("href", "/portfolios/11/edit");
+    await page.getByRole("link", { name: "アクセス分析を見る" }).click();
+    await expect(page).toHaveURL(/\/portfolio\/11\/accesses$/);
+});
+
+test("ログインしていなくてもレビューを読め、サイトを見るときはログインを案内する", async ({ page }) => {
+    await page.goto("/portfolio/2");
+    await expect(page.getByRole("img", { name: /^レビューの平均点。/ })).toBeVisible();
+    await expect(page.getByText("投稿者: 見本評価者")).toBeVisible();
+    await expect(page.getByRole("button", { name: "レビューを投稿" })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "AIレビュー分析" })).toHaveCount(0);
+
+    const dialog = page.getByRole("dialog", { name: "サイトを見るにはログインが必要です" });
+    await page.getByRole("button", { name: "サイトを見る →" }).click();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+
+    // ログインすると、見ていた作品に戻る
+    await page.getByRole("button", { name: "サイトを見る →" }).click();
+    await expect(dialog.getByRole("link", { name: "ログインする" })).toBeFocused();
+    await dialog.getByRole("link", { name: "ログインする" }).click();
+    await page.locator("input[type=email]").fill("reviewer@example.com");
+    await page.locator("input[type=password]").fill("password");
+    await page.getByRole("button", { name: "ログイン", exact: true }).click();
+    await expect(page).toHaveURL(/\/portfolio\/2$/);
+    await expect(page.getByRole("link", { name: "サイトを見る →" })).toBeVisible();
+
+    // 「編集」を押すと入力欄まで動き、書きかけなら離れる前に確かめる
+    await page.getByRole("button", { name: "編集", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "レビューを編集する" })).toBeInViewport();
+    await expect(page.locator("#review-technical")).toBeFocused();
+    await page.locator("#review-comment").fill("書きかけ");
+    await page.getByRole("link", { name: "一覧に戻る" }).click();
+    const leave = page.getByRole("dialog", { name: "入力した内容が保存されていません" });
+    await leave.getByRole("button", { name: "入力を続ける" }).click();
+    await expect(page.locator("#review-comment")).toHaveValue("書きかけ");
+    await page.getByRole("button", { name: "キャンセル" }).click();
+    await page.getByRole("link", { name: "一覧に戻る" }).click(); // やめたあとは確かめない
+    await expect(page).toHaveURL(/\/portfolios$/);
 });
 
 test("AIレビュー分析は、投稿者にだけ見える", async ({ page, browser }) => {
@@ -183,7 +246,7 @@ test("レビューの削除は、モーダルで確かめてから行う", async
     await page.goto("/portfolio/3");
     await page.locator("form textarea").fill("消すレビュー");
     await page.locator("form select").first().selectOption("5");
-    await page.getByRole("button", { name: "レビュー", exact: true }).click();
+    await page.getByRole("button", { name: "レビューを投稿", exact: true }).click();
     await expect(page.getByText("レビュー済みです")).toBeVisible();
 
     await page.getByRole("button", { name: "削除", exact: true }).click();

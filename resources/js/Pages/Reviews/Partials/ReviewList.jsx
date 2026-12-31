@@ -45,12 +45,12 @@ export default function ReviewList({
 
                     return (
                         <div key={review.id} className={containerClass}>
-                            <div className="flex justify-between items-center mb-2">
+                            <div className="flex justify-between items-center gap-3 mb-2">
                                 <div>
                                     <span className="text-gray-700 font-semibold mr-2">
-                                        評価: {review.rating} / 5
+                                        評価: {Number(review.rating).toFixed(1)} / 5
                                     </span>
-                                    <span className="text-gray-400 text-sm">
+                                    <span className="text-gray-600 text-sm">
                                         投稿者: {review.user?.name || "不明"}
                                     </span>
                                 </div>
@@ -59,7 +59,7 @@ export default function ReviewList({
                                     review.user &&
                                     auth.id === review.user.id &&
                                     review.id !== editingReviewId && ( // ← 追加: 編集中は非表示
-                                        <div className="flex gap-2">
+                                        <div className="flex shrink-0 gap-2">
                                             {onEdit && (
                                                 <button
                                                     onClick={() =>
@@ -83,7 +83,7 @@ export default function ReviewList({
                                     )}
                             </div>
 
-                            <p className="text-gray-600">
+                            <p className="whitespace-pre-wrap break-words text-gray-600">
                                 {review.comment
                                     ? review.comment
                                     : `${

@@ -32,11 +32,14 @@ class ReviewUpdated extends Notification
     {
         $old = $this->oldComment ?: '(未入力)';
         $new = $this->review->comment;
+        $name = $this->review->user->name;
 
         return [
             'review_id' => $this->review->id,
             'portfolio_id' => $this->review->portfolio_id,
-            'message' => "{$this->review->user->name}さんがレビューを更新しました。以前の内容: {$old} → 現在の内容: {$new}",
+            'message' => $this->oldComment === $new
+                ? "{$name}さんがレビューの評価を変更しました" // 点数だけ変わったとき
+                : "{$name}さんがレビューを更新しました。以前の内容: {$old} → 現在の内容: {$new}",
             'rating' => $this->review->rating,
             'comment' => $new,
         ];

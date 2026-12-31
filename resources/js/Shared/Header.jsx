@@ -139,7 +139,7 @@ export default function Header() {
                                         setDropdownOpen(!dropdownOpen)
                                     }
                                     aria-expanded={dropdownOpen}
-                                    className="flex max-w-48 items-center gap-1 rounded-full border border-gray-400 bg-white px-3 py-1 text-sm font-medium text-gray-700 hover:bg-gray-100"
+                                    className="flex max-w-48 items-center gap-1 rounded border border-gray-400 bg-white px-3 py-1 text-sm font-medium text-gray-700 hover:bg-gray-100"
                                 >
                                     <span className="truncate">
                                         {currentUser.name}

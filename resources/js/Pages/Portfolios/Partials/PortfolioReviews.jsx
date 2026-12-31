@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import DeleteDialog from "@/Components/DeleteDialog";
 import ReviewForm from "@/Pages/Reviews/Partials/ReviewForm";
@@ -23,6 +23,15 @@ export default function ReviewIndex({
     const [flashMessage, setFlashMessage] = useState(flash?.success || "");
     const [editingReview, setEditingReview] = useState(null);
     const [deletingReviewId, setDeletingReviewId] = useState(null); // 削除を確かめているレビュー
+
+    const formRef = useRef(null);
+
+    // 入力欄は一番下に出るため、「編集」を押したらそこまで動かす
+    useEffect(() => {
+        if (!editingReview) return;
+        formRef.current.querySelector("select").focus({ preventScroll: true });
+        formRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, [editingReview]);
 
     const userId = auth?.user?.id;
     const isOwner = userId === portfolio.user_id; // 自分の作品か
@@ -143,7 +152,7 @@ export default function ReviewIndex({
             )}
 
             {auth?.user && (editingReview || (!isOwner && !hasReviewed)) && (
-                <div className="mt-8">
+                <div ref={formRef} className="mt-8 scroll-mt-20">
                     <h2 className="text-xl font-semibold mb-4 text-gray-700">
                         {editingReview
                             ? "レビューを編集する"

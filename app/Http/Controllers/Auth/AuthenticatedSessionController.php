@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Services\LoginReturn;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -16,8 +17,11 @@ class AuthenticatedSessionController extends Controller
     /**
      * Display the login view.
      */
-    public function create(): Response
+    public function create(Request $request): Response
     {
+        LoginReturn::forget();
+        LoginReturn::remember($request->integer('portfolio'));
+
         return Inertia::render('Auth/Login', [
             'canResetPassword' => Route::has('password.request'),
             'status' => session('status'),
@@ -34,8 +38,7 @@ class AuthenticatedSessionController extends Controller
         $request->session()->regenerate();
 
         // ログイン成功時にフラッシュメッセージを設定
-        return redirect()
-            ->route('portfolios.index')
+        return LoginReturn::redirect()
             ->with('flash', ['success' => 'ログインしました']);
     }
 

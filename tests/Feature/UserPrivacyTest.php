@@ -59,6 +59,36 @@ class UserPrivacyTest extends TestCase
         $this->assertNoPrivateData('/review/rankings/total');
     }
 
+    public function test_guest_reads_reviews_with_only_the_name_of_the_writer(): void
+    {
+        $review = $this->get('/portfolio/'.$this->portfolio->id)->assertOk()->viewData('page')['props']['portfolio']['reviews'][0];
+
+        $this->assertSame('使いやすいです', $review['comment']);
+        $this->assertSame(['id', 'name'], array_keys($review['user']));
+    }
+
+    public function test_guest_returns_to_the_portfolio_after_login(): void
+    {
+        $login = ['email' => 'owner@secret.example', 'password' => 'password'];
+
+        $this->get('/login?portfolio='.$this->portfolio->id)->assertOk();
+        $this->post('/login', $login)->assertRedirect('/portfolio/'.$this->portfolio->id);
+        $this->post('/logout');
+
+        // ない作品のときや、そのあとログインの画面を開き直したときは、一覧へ移る
+        foreach (['/login?portfolio=999999', '/login'] as $url) {
+            $this->get('/login?portfolio='.$this->portfolio->id);
+            $this->get($url)->assertOk()->assertSessionMissing('url.intended');
+            $this->post('/login', $login)->assertRedirect('/portfolios');
+            $this->post('/logout');
+        }
+
+        // 新規登録のときも同じ作品へ戻る
+        $this->get('/register?portfolio='.$this->portfolio->id)->assertOk();
+        $this->post('/register', ['name' => '新しい人', 'email' => 'new@secret.example', 'password' => 'password', 'password_confirmation' => 'password', 'terms' => true])
+            ->assertRedirect('/portfolio/'.$this->portfolio->id);
+    }
+
     public function test_other_user_cannot_read_private_data(): void
     {
         $this->actingAs(User::factory()->create());

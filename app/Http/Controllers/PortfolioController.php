@@ -103,7 +103,8 @@ class PortfolioController extends Controller
     // 投稿詳細の表示
     public function show(Portfolio $portfolio, ReviewSummaryDailyLimit $dailyLimit)
     {
-        $portfolio->load(['reviews.user', 'tags', 'user']);
+        // ログインしていない人にも見せるため、書いた人の情報は名前だけにする
+        $portfolio->load(['reviews.user:id,name', 'tags', 'user']);
         $isOwner = auth()->check() && auth()->id() === $portfolio->user_id;
 
         return Inertia::render('Portfolios/Show', [
