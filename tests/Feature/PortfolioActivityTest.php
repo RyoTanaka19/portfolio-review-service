@@ -52,6 +52,9 @@ class PortfolioActivityTest extends TestCase
         }
         $this->review($high, ['rating' => 4, 'technical' => 4, 'usability' => 4, 'design' => 4, 'user_focus' => 4]);
 
+        $this->get('/review/rankings/total')->assertInertia(fn ($page) => $page
+            ->where('portfolios.0.review_count', 1)->where('portfolios.1.review_count', 2));
+
         foreach (['total', 'technical', 'usability', 'design', 'user-focus'] as $type) {
             $this->assertSame(['高い', '低い'], $this->rankingTitles($type), $type);
         }

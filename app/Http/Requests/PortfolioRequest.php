@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Tag;
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 
 class PortfolioRequest extends FormRequest
@@ -26,6 +28,18 @@ class PortfolioRequest extends FormRequest
     }
 
     /**
+     * 作品用として登録されているタグだけを受け付ける
+     */
+    private function onlyPortfolioTags(string $attribute, mixed $value, Closure $fail): void
+    {
+        $names = array_unique(array_filter((array) $value, 'is_string'));
+
+        if (Tag::where('type', 'portfolio')->whereIn('name', $names)->count() !== count($names)) {
+            $fail('選んだタグは使えません。一覧から選び直してください。');
+        }
+    }
+
+    /**
      * Get the validation rules that apply to the request.
      *
      * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
@@ -37,8 +51,8 @@ class PortfolioRequest extends FormRequest
             'description' => 'required|string',
             'service_url' => 'required|url|max:255',
             'repository_url' => 'nullable|url|max:255',
-            'tags' => 'required|array',
-            'tags.*' => 'string|max:50',
+            'tags' => ['required', 'array', $this->onlyPortfolioTags(...)],
+            'tags.*' => 'string',
         ];
     }
 }

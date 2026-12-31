@@ -87,17 +87,7 @@ class PortfolioController extends Controller
             'image_url' => $ogImage->fetch($validated['service_url']),
         ]);
 
-        if (!empty($validated['tags'])) {
-            $tagIds = [];
-            foreach ($validated['tags'] as $tagName) {
-                $tag = Tag::firstOrCreate([
-                    'name' => trim($tagName),
-                    'type' => 'portfolio',
-                ]);
-                $tagIds[] = $tag->id;
-            }
-            $portfolio->tags()->sync($tagIds);
-        }
+        $portfolio->tags()->sync($this->tagIds($validated['tags']));
 
         return redirect()->route('portfolios.index')
             ->with('flash', ['success' => 'ポートフォリオを作成しました']);
@@ -156,20 +146,16 @@ class PortfolioController extends Controller
         ]);
         ReviewHelper::clearRankingCache();
 
-        $tagIds = [];
-        if (!empty($validated['tags'])) {
-            foreach ($validated['tags'] as $tagName) {
-                $tag = Tag::firstOrCreate([
-                    'name' => trim($tagName),
-                    'type' => 'portfolio',
-                ]);
-                $tagIds[] = $tag->id;
-            }
-        }
-        $portfolio->tags()->sync($tagIds);
+        $portfolio->tags()->sync($this->tagIds($validated['tags']));
 
         return redirect()->route('portfolios.index')
             ->with('flash', ['success' => 'ポートフォリオを更新しました']);
+    }
+
+    // タグの名前から、作品用のタグのIDを調べる
+    private function tagIds(array $names)
+    {
+        return Tag::where('type', 'portfolio')->whereIn('name', $names)->pluck('id');
     }
 
     // 投稿削除

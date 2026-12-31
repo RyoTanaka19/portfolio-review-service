@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Portfolio;
+use App\Models\Tag;
 use App\Models\User;
 use App\Services\OgImageFetcher;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -24,6 +25,10 @@ class PortfolioTest extends TestCase
     {
         parent::setUp();
         $this->mock(OgImageFetcher::class)->allows('fetch')->andReturnNull(); // 外のサイトにはつながない
+        foreach (['PHP', 'React', 'Laravel', 'Ruby'] as $name) {
+            Tag::forceCreate(['name' => $name, 'type' => 'portfolio']);
+        }
+        Tag::forceCreate(['name' => '学生', 'type' => 'user']); // プロフィール用
         [$this->owner, $this->other] = User::factory()->count(2)->create();
     }
 
@@ -63,6 +68,23 @@ class PortfolioTest extends TestCase
             ->assertSessionHasErrors(['title', 'description', 'service_url', 'tags']);
 
         $this->assertDatabaseCount('portfolios', 0);
+    }
+
+    public function test_only_portfolio_tags_are_accepted(): void
+    {
+        $this->actingAs($this->owner);
+
+        foreach ([['学生'], ['PHP', '一覧にないタグ']] as $tags) {
+            $this->post('/portfolios', $this->input(['tags' => $tags]))->assertSessionHasErrors('tags');
+        }
+        $this->post('/portfolios', $this->input(['tags' => [['PHP']]]))->assertSessionHasErrors('tags.0');
+
+        $this->assertDatabaseCount('portfolios', 0); // タグのない作品が残らない
+        $this->assertDatabaseCount('tags', 5); // 新しいタグも増えない
+
+        $portfolio = $this->postAs($this->owner);
+        $this->put("/portfolios/{$portfolio->id}", $this->input(['title' => '変更', 'tags' => ['学生']]))->assertSessionHasErrors('tags');
+        $this->assertSame('読書メモ', $portfolio->fresh()->title);
     }
 
     public function test_owner_can_edit_and_delete(): void
