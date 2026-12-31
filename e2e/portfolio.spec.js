@@ -113,6 +113,39 @@ test("スマホでも、お知らせとマイページを開け、下のボタ�
     await expect(page).toHaveURL(/\/profile\/1$/);
 });
 
+test("パスワードを変えると、ほかの端末だけログアウトされる", async ({ page, browser }) => {
+    await login(page, "reviewer");
+    const other = await (await browser.newContext()).newPage();
+    await login(other, "reviewer");
+
+    await page.goto("/profile");
+    await page.getByPlaceholder("現在のパスワードを入力してください").fill("password");
+    await page.getByPlaceholder("パスワード(6文字以上)", { exact: true }).fill("newpassword");
+    await page.getByPlaceholder("パスワード(確認)(6文字以上)").fill("newpassword");
+    await page.getByRole("button", { name: "保存", exact: true }).last().click();
+    await expect(page.getByText("パスワードを更新しました").first()).toBeVisible();
+
+    await page.goto("/profile");
+    await expect(page).toHaveURL(/\/profile$/);
+    await other.goto("/profile");
+    await expect(other).toHaveURL(/\/login$/);
+});
+
+test("Googleで登録した人は、「退会する」と入力して退会できる", async ({ page }) => {
+    await login(page, "google");
+    await page.goto("/profile");
+    await expect(page.getByText("現在のパスワード")).toHaveCount(0);
+
+    await page.getByRole("button", { name: "アカウント削除" }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByRole("button", { name: "アカウント削除" }).click();
+    await expect(dialog.getByText("「退会する」と入力してください。")).toBeVisible();
+
+    await dialog.getByRole("textbox").fill("退会する");
+    await dialog.getByRole("button", { name: "アカウント削除" }).click();
+    await expect(page.getByText("アカウントと関連データがすべて削除されました")).toBeVisible();
+});
+
 test("プロフィール画像を選ぶと確認でき、保存できないときは理由が出る", async ({ page }) => {
     await login(page, "owner");
     await page.goto("/profile");

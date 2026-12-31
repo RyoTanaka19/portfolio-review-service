@@ -6,6 +6,8 @@ use App\Models\User;
 use App\Notifications\CustomResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Password;
 use Tests\TestCase;
 
 class PasswordResetTest extends TestCase
@@ -69,5 +71,22 @@ class PasswordResetTest extends TestCase
 
             return true;
         });
+    }
+
+    public function test_all_devices_are_logged_out_when_password_is_reset(): void
+    {
+        [$user, $other] = User::factory()->count(2)->create();
+        foreach ([$user, $other] as $owner) {
+            DB::table('sessions')->insert(['id' => "device-{$owner->id}", 'user_id' => $owner->id, 'payload' => '', 'last_activity' => time()]);
+        }
+
+        $this->post('/reset-password', [
+            'token' => Password::createToken($user),
+            'email' => $user->email,
+            'password' => 'new-password',
+            'password_confirmation' => 'new-password',
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame([$other->id], DB::table('sessions')->pluck('user_id')->all());
     }
 }

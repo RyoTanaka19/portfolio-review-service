@@ -32,6 +32,7 @@ class ProfileController extends Controller
             'allTags' => $allTags,
             'mustVerifyEmail' => $user instanceof MustVerifyEmail,
             'status' => session('status'),
+            'usesGoogle' => $user->usesGoogle(),
             'userProfileImageUrl' => $profileImageUrl,
         ]);
     }
@@ -130,9 +131,11 @@ class ProfileController extends Controller
     // アカウント削除
     public function destroy(Request $request): RedirectResponse
     {
-        $request->validate([
-            'password' => ['required', 'current_password']
-        ]);
+        // Googleの利用者はパスワードを知らないことがあるため、文字の入力で確かめる
+        $request->validate($request->user()->usesGoogle()
+            ? ['confirmation' => ['required', 'in:退会する']]
+            : ['password' => ['required', 'current_password']],
+            ['confirmation.*' => '「退会する」と入力してください。']);
 
         $user = $request->user();
         Auth::logout();

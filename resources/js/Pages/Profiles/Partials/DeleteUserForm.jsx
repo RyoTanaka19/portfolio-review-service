@@ -7,9 +7,12 @@ import TextInput from "@/Components/TextInput";
 import { useForm } from "@inertiajs/react";
 import { useRef, useState } from "react";
 
-export default function DeleteUserForm({ className = "" }) {
+export default function DeleteUserForm({ usesGoogle, className = "" }) {
     const [confirmingUserDeletion, setConfirmingUserDeletion] = useState(false);
-    const passwordInput = useRef();
+    const input = useRef();
+    // Googleの利用者には、パスワードの代わりに「退会する」と入力してもらう
+    const field = usesGoogle ? "confirmation" : "password";
+    const label = usesGoogle ? "退会する" : "パスワード";
 
     const {
         data,
@@ -20,7 +23,7 @@ export default function DeleteUserForm({ className = "" }) {
         errors,
         clearErrors,
     } = useForm({
-        password: "",
+        [field]: "",
     });
 
     const confirmUserDeletion = () => {
@@ -54,7 +57,7 @@ export default function DeleteUserForm({ className = "" }) {
         destroy(route("profile.destroy"), {
             preserveScroll: true,
             onSuccess: () => closeModal(),
-            onError: () => passwordInput.current.focus(),
+            onError: () => input.current.focus(),
             onFinish: () => reset(),
         });
     };
@@ -82,34 +85,37 @@ export default function DeleteUserForm({ className = "" }) {
                     </h2>
 
                     <p className="mt-1 text-sm text-gray-600">
-                        アカウントを削除すると、関連するすべてのデータやリソースが完全に削除されます。パスワードを入力して、アカウント削除を確定してください。
+                        アカウントを削除すると、関連するすべてのデータやリソースが完全に削除されます。
+                        {usesGoogle
+                            ? "「退会する」と入力して、アカウント削除を確定してください。"
+                            : "パスワードを入力して、アカウント削除を確定してください。"}
                     </p>
 
                     <div className="mt-6">
                         <InputLabel
-                            htmlFor="password"
-                            value="パスワード"
+                            htmlFor={`delete-${field}`}
+                            value={label}
                             className="sr-only"
                         />
 
                         <TextInput
-                            id="password"
-                            type="password"
-                            name="password"
-                            ref={passwordInput}
-                            value={data.password}
+                            id={`delete-${field}`}
+                            type={usesGoogle ? "text" : "password"}
+                            name={field}
+                            ref={input}
+                            value={data[field]}
                             onChange={(e) =>
-                                setData("password", e.target.value)
+                                setData(field, e.target.value)
                             }
                             className="mt-1 block w-3/4"
                             isFocused
-                            placeholder="パスワード"
+                            placeholder={label}
                         />
 
                         <InputError
                             message={translateError(
-                                "password",
-                                errors.password
+                                field,
+                                errors[field]
                             )}
                             className="mt-2"
                         />

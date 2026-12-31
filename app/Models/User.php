@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use App\Notifications\CustomResetPassword;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class User extends Authenticatable
 {
@@ -69,6 +71,23 @@ class User extends Authenticatable
     public function bookmarkedPortfolios()
     {
         return $this->belongsToMany(Portfolio::class, 'bookmarks');
+    }
+
+    /**
+     * Googleで登録した、またはGoogleとつないだ利用者か（本人がパスワードを知らないことがある）
+     */
+    public function usesGoogle(): bool
+    {
+        return $this->social_id !== null;
+    }
+
+    /**
+     * すべての端末のログインを終わらせる（「ログインしたままにする」も使えなくする）
+     */
+    public function logoutEverywhere(): void
+    {
+        $this->forceFill(['remember_token' => Str::random(60)])->save();
+        DB::table(config('session.table'))->where('user_id', $this->id)->delete();
     }
 
     public function sendPasswordResetNotification($token)
