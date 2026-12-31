@@ -103,6 +103,19 @@ test("開けないサイトではお詫びの画面が出て、公開終了の�
     await expect(page.getByRole("heading", { name: "このサービスは公開を終了しました" })).toBeVisible();
 });
 
+test("アクセス分析で合計の人数を見られ、作品の詳細に戻れる", async ({ page }) => {
+    await login(page, "owner");
+    await page.goto("/portfolio/2/accesses");
+    await expect(page.getByText("これまでにサイトを開いた人")).toContainText("1人");
+    await expect(page.getByRole("img", { name: /^日ごとの人数/ })).toBeVisible();
+    await expect(page.getByText("使っている技術のタグを登録した人は、まだ開いていません")).toBeVisible();
+    await page.getByRole("link", { name: "作品の詳細に戻る" }).click();
+    await expect(page).toHaveURL(/\/portfolio\/2$/);
+
+    await page.goto("/portfolio/3/accesses");
+    await expect(page.getByText("まだ、だれもサイトを開いていません")).toBeVisible();
+});
+
 test("ランキングにレビューの件数が出る", async ({ page }) => {
     await page.goto("/review/rankings/technical");
     await expect(page.getByText("見本の作品2")).toBeVisible();

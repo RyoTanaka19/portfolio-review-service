@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Access;
 use App\Models\Portfolio;
 use App\Models\Review;
 use App\Models\ReviewSummary;
@@ -44,6 +45,8 @@ class E2eSeeder extends Seeder
         }
 
         Review::create(['user_id' => $reviewer->id, 'portfolio_id' => 2, 'rating' => 4, 'technical' => 4]);
+
+        Access::create(['user_id' => $reviewer->id, 'portfolio_id' => 2, 'accessed_at' => now('Asia/Tokyo')->subDays(3)->toDateString()]);
 
         // 前に作ったまとめ（そのあとレビューが変わったことにして、作り直せる状態にする）
         ReviewSummary::create([

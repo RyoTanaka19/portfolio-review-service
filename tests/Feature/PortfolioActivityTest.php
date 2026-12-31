@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Tag;
 use App\Models\Access;
 use App\Models\Portfolio;
 use App\Models\Review;
@@ -128,7 +129,43 @@ class PortfolioActivityTest extends TestCase
 
         $this->get("/portfolio/{$portfolio->id}/accesses")->assertForbidden(); // 投稿者のほかは見られない
         $counts = $this->actingAs($this->owner)->get("/portfolio/{$portfolio->id}/accesses")->assertOk()->viewData('page')['props']['accessData'];
-        $this->assertSame([2, 1], collect($counts)->pluck('count')->all());
+        $this->assertSame([1, 1], collect($counts)->pluck('count')->all()); // 投稿者本人の分は数えない
+    }
+
+    public function test_owner_is_not_counted_in_any_number(): void
+    {
+        $portfolio = $this->portfolio();
+        $tag = Tag::create(['name' => '見本の技術', 'type' => 'user']);
+        $props = fn () => $this->actingAs($this->owner)->get("/portfolio/{$portfolio->id}/accesses")->assertOk()->viewData('page')['props'];
+        $visit = function (User $user) use ($portfolio, $tag) {
+            $user->tags()->attach($tag);
+            Access::create(['portfolio_id' => $portfolio->id, 'user_id' => $user->id, 'accessed_at' => now('Asia/Tokyo')->toDateString()]);
+        };
+
+        $visit($this->owner);
+        $this->assertSame([[], 0, 0], [$props()['accessData'], $props()['totalUsers'], count($props()['tagAccessData'])]);
+
+        $visit($this->visitor);
+        $this->assertSame([1, 1, 1], [$props()['accessData'][0]['count'], $props()['totalUsers'], $props()['tagAccessData'][0]['user_count']]);
+        $this->assertDatabaseCount('accesses', 2); // 記録は残す
+    }
+
+    public function test_days_without_access_are_shown_as_zero_and_same_person_is_counted_once(): void
+    {
+        $portfolio = $this->portfolio();
+        $props = fn () => $this->actingAs($this->owner)->get("/portfolio/{$portfolio->id}/accesses")->assertOk()->viewData('page')['props'];
+        $this->assertSame([[], 0], [$props()['accessData'], $props()['totalUsers']]);
+
+        foreach (['2026-12-30', '2027-01-02'] as $day) {
+            Access::create(['portfolio_id' => $portfolio->id, 'user_id' => $this->visitor->id, 'accessed_at' => $day]);
+        }
+        $this->travelTo(Carbon::parse('2027-01-03 00:01', 'Asia/Tokyo'));
+
+        $this->assertSame(
+            ['2026-12-30' => 1, '2026-12-31' => 0, '2027-01-01' => 0, '2027-01-02' => 1, '2027-01-03' => 0],
+            collect($props()['accessData'])->pluck('count', 'accessed_at')->all(),
+        );
+        $this->assertSame(1, $props()['totalUsers']);
     }
 
     public function test_access_date_changes_at_midnight_in_japan(): void
