@@ -15,6 +15,10 @@ export default function ReviewIndex({ portfolio, auth, errors, flash }) {
     const [flashMessage, setFlashMessage] = useState(flash?.success || "");
     const [editingReview, setEditingReview] = useState(null);
 
+    const userId = auth?.user?.id;
+    const isOwner = userId === portfolio.user_id; // 自分の作品か
+    const hasReviewed = reviews.some((r) => r.user_id === userId); // レビュー済みか
+
     // 投稿 or 更新後の処理
     const handleSuccess = (review, isEdit) => {
         if (isEdit) {
@@ -98,6 +102,7 @@ export default function ReviewIndex({ portfolio, auth, errors, flash }) {
             <ReviewList
                 reviews={reviews}
                 auth={auth?.user}
+                isOwner={isOwner}
                 portfolioId={portfolio.id}
                 onToggleChecked={handleToggleChecked}
                 onDeleted={handleDelete}
@@ -106,7 +111,16 @@ export default function ReviewIndex({ portfolio, auth, errors, flash }) {
                 onConfirmDelete={handleConfirmDelete} // 削除確認を親から渡す
             />
 
-            {auth?.user && (
+            {/* 自分の作品・レビュー済みの作品には、投稿欄の代わりに理由を出す */}
+            {!editingReview && (isOwner || hasReviewed) && (
+                <p className="mt-8 p-4 bg-gray-50 border rounded text-gray-700 text-center">
+                    {isOwner
+                        ? "自分の作品にはレビューできません"
+                        : "レビュー済みです。内容は「編集」から書き直せます"}
+                </p>
+            )}
+
+            {auth?.user && (editingReview || (!isOwner && !hasReviewed)) && (
                 <div className="mt-8">
                     <h2 className="text-xl font-semibold mb-4 text-gray-700">
                         {editingReview
