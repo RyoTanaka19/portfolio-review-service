@@ -46,6 +46,9 @@ class AccessController extends Controller
      */
     public function index(Portfolio $portfolio)
     {
+        // 見られるのは、作品の投稿者だけ
+        abort_if($portfolio->user_id !== Auth::id(), 403);
+
         // 関連するアクセス履歴をまとめて取得
         $portfolio->load('accesses');
 

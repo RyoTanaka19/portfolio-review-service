@@ -122,6 +122,7 @@ class PortfolioActivityTest extends TestCase
         $visit($this->visitor);
         $this->assertDatabaseCount('accesses', 3);
 
+        $this->get("/portfolio/{$portfolio->id}/accesses")->assertForbidden(); // 投稿者のほかは見られない
         $counts = $this->actingAs($this->owner)->get("/portfolio/{$portfolio->id}/accesses")->assertOk()->viewData('page')['props']['accessData'];
         $this->assertSame([2, 1], collect($counts)->pluck('count')->all());
     }

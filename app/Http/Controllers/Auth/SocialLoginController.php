@@ -7,6 +7,8 @@ use Laravel\Socialite\Facades\Socialite;
 use App\Models\User;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 class SocialLoginController extends Controller
 {
@@ -31,9 +33,7 @@ class SocialLoginController extends Controller
                 $user = User::where('email', $googleUser->getEmail())->first();
 
                 if ($user) {
-                    // 既存ユーザーに social_id をセット
-                    $user->social_id = $googleUser->getId();
-                    $user->save();
+                    $this->linkGoogle($user, $googleUser->getId());
                 } else {
                     // 新規ユーザー作成
                     $user = User::create([
@@ -55,5 +55,27 @@ class SocialLoginController extends Controller
             \Log::error('Google OAuth Error: ' . $e->getMessage());
             return redirect('/login')->with('error', 'Googleログインに失敗しました');
         }
+    }
+
+    /**
+     * 同じメールアドレスの登録済みユーザーと、Googleをつなぐ
+     *
+     * メールアドレスを確認していない登録は、他人が先に作ったものかもしれない。
+     * そのため、前のパスワードと、ログイン中の状態を使えなくしてからつなぐ
+     */
+    private function linkGoogle(User $user, string $googleId): void
+    {
+        DB::transaction(function () use ($user, $googleId) {
+            if (! $user->hasVerifiedEmail()) {
+                $user->forceFill([
+                    'password' => Hash::make(Str::random(40)),
+                    'remember_token' => Str::random(60),
+                    'email_verified_at' => now(), // Googleで本人と確認できたため
+                ]);
+                DB::table('sessions')->where('user_id', $user->id)->delete();
+            }
+
+            $user->forceFill(['social_id' => $googleId])->save();
+        });
     }
 }
