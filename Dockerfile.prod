@@ -27,6 +27,9 @@ RUN apt-get update \
     && a2enmod rewrite \
     && echo "ServerName localhost" > /etc/apache2/conf-available/servername.conf \
     && a2enconf servername \
+    && echo "expose_php = Off" > "$PHP_INI_DIR/conf.d/hide-version.ini" \
+    && printf "ServerTokens Prod\nServerSignature Off\n" > /etc/apache2/conf-available/zz-hide-version.conf \
+    && a2enconf zz-hide-version \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer

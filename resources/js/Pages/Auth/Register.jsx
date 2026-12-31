@@ -52,9 +52,9 @@ export default function Register({ status }) {
                     )}
 
                     <div className="auth-card bg-white shadow-md rounded-lg px-8 py-10 lg:px-12">
-                        <h2 className="text-2xl font-bold text-center text-green-500 mb-6">
+                        <h1 className="text-2xl font-bold text-center text-green-500 mb-6">
                             新規登録
-                        </h2>
+                        </h1>
 
                         <form onSubmit={submit} className="space-y-4">
                             {/* ユーザー名 */}

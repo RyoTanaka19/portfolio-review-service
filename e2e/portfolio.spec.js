@@ -15,7 +15,7 @@ async function login(page, name) {
 
 test("検索したあとにページを移っても、絞り込みと件数が変わらない", async ({ page }) => {
     await page.goto("/portfolios");
-    await expect(page.getByText("見本の作品1", { exact: true })).toBeVisible();
+    await expect(page.getByText("見本の作品10", { exact: true })).toBeVisible(); // 新しい順に並ぶ
     await expect(page.getByText("検索結果")).toHaveCount(0); // 検索するまでは出さない
 
     await page.locator("select").selectOption("PHP");
@@ -78,7 +78,7 @@ test("Enterキーで検索でき、クリアを押すと元の一覧に戻る", 
 });
 
 test("一覧のカードに評価と件数が出て、画像がなくても押すと詳細が開く", async ({ page }) => {
-    await page.goto("/portfolios");
+    await page.goto("/portfolios?page=2"); // 評価のある作品2は、2ページ目に出る
     await expect(page.getByText(/★.*\d\.\d \/ 5（1件）/).first()).toBeVisible();
 
     await page.getByRole("link", { name: "画像はありません" }).first().click();
@@ -278,6 +278,39 @@ test("ログインは入力がそろうと押せ、新規登録と再設定の�
     await page.goBack();
     await form.getByRole("link", { name: "パスワードを忘れた方", exact: true }).click();
     await expect(page).toHaveURL(/\/forgot-password$/);
+
+    // 再設定の画面も、メールアドレスを入れるまで送れない
+    await page.clock.install(); // 60秒待たずに、時計を進めて確かめる
+    await page.goto("/forgot-password");
+    const send = page.getByRole("button", { name: "再設定のリンクを送る" });
+    await expect(send).toBeDisabled();
+    await page.getByLabel("メールアドレス").fill(" ");
+    await expect(send).toBeDisabled();
+    await page.getByLabel("メールアドレス").fill("nobody@example.com");
+    await send.click();
+    await expect(page.getByRole("status")).toContainText("登録があれば、再設定のリンクをメールでお送りしました");
+
+    // 同じメールアドレスには、60秒たつまで送れない（違うメールアドレスには、すぐ送れる）
+    await expect(page.getByRole("button", { name: /^あと(60|5\d)秒で、もう一度送れます$/ })).toBeDisabled();
+    await page.getByLabel("メールアドレス").fill("other@example.com");
+    await expect(send).toBeEnabled();
+    await page.getByLabel("メールアドレス").fill("nobody@example.com");
+    await page.clock.runFor(61_000);
+    await expect(send).toBeEnabled();
+
+    await page.route("**/forgot-password", (route) => route.abort());
+    await send.click();
+    await expect(page.getByText("送れませんでした")).toBeVisible();
+    await expect(page.getByRole("status")).toHaveCount(0);
+
+    // メールのリンクを開いた画面は、2つの欄を入れるまで押せない
+    await page.goto("/reset-password/token?email=owner@example.com");
+    const reset = page.getByRole("button", { name: "パスワードを再設定" });
+    await expect(reset).toBeDisabled();
+    await page.locator("#password").fill("new-password");
+    await expect(reset).toBeDisabled();
+    await page.locator("#password_confirmation").fill("new-password");
+    await expect(reset).toBeEnabled();
 });
 
 test("新規登録して、作品を投稿できる", async ({ page }) => {
@@ -451,7 +484,7 @@ test("書きかけで離れようとすると確かめ、何も変えていな�
     await page.goBack();
     await leave.click();
     await expect(page).toHaveURL(/\/portfolios$/);
-    await expect(page.getByRole("heading", { name: "見本の作品" }).or(page.getByText("見本の作品1", { exact: true })).first()).toBeVisible();
+    await expect(page.getByText("見本の作品10", { exact: true })).toBeVisible();
 
     // 書いた文を消して元に戻したときは、「戻る」1回で確かめずに戻る
     await open();
@@ -796,7 +829,7 @@ test("プロフィールは、名前が空だと直す欄が分かり、保存�
 test("作品の削除は、モーダルで確かめてから行い、失敗したら理由が出る", async ({ page }) => {
     await login(page, "owner");
     await page.goto("/portfolios/search?tag=Ruby");
-    const card = page.locator("main.grid > div", { hasText: "見本の作品13" });
+    const card = page.locator("main div.grid > div", { hasText: "見本の作品13" });
     const open = card.getByRole("button", { name: "削除", exact: true });
     const dialog = page.getByRole("dialog", { name: "このポートフォリオを削除しますか？" });
 

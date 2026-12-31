@@ -113,8 +113,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/portfolio/{portfolio}/accesses', [AccessController::class, 'index'])->name('portfolio.index');
 
     // タグ関連
-    Route::get('/tags/user', [TagController::class, 'userTags']);
-    Route::get('/tags', [TagController::class, 'index'])->name('tags.index');
     Route::get('/tags/portfolio', [TagController::class, 'portfolioTags'])->name('tags.portfolioTags');
 
     // レビュー関連

@@ -14,6 +14,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // 本番では Render が間に入って通信を渡すため、https で開かれたことを正しく受け取る
         $middleware->trustProxies(at: '*');
 
+        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
+
         $middleware->web(append: [
             \App\Http\Middleware\HandleInertiaRequests::class,
             \Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets::class,

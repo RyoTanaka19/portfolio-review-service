@@ -113,6 +113,35 @@ class PortfolioTest extends TestCase
         $this->assertSame('読書メモ', $portfolio->fresh()->title);
     }
 
+    public function test_list_is_newest_first_and_a_missing_page_shows_the_last_one(): void
+    {
+        $user = User::factory()->create(['name' => 'Tanaka_1']);
+        $ids = collect(range(1, 11))->map(fn ($i) => Portfolio::create(['user_id' => $user->id, 'title' => "作品{$i}", 'description' => '説明', 'service_url' => 'https://example.com/'])->id);
+        Portfolio::find($ids[0])->update(['title' => '直した作品']); // 更新しても、順番は変わらない
+        $data = fn (string $url) => collect($this->get($url)->assertOk()->viewData('page')['props']['portfolios']['data'])->pluck('id')->all();
+
+        $this->assertSame($ids->reverse()->take(10)->values()->all(), $data('/portfolios'));
+        $this->assertSame([$ids[0]], $data('/portfolios?page=2'));
+        $this->get('/portfolios?page=9')->assertRedirect('/portfolios?page=2');
+        $this->get('/portfolios/search?user_name=tanaka&page=9')->assertRedirect('/portfolios/search?user_name=tanaka&page=2');
+
+        // 大文字と小文字が違っても見つかり、% と _ はただの文字として探す
+        $this->assertCount(10, $data('/portfolios/search?user_name=tANAKA_'));
+        $this->assertSame([], $data('/portfolios/search?user_name=%25'));
+        $this->getJson('/autocomplete/users?query=tanaka')->assertJsonPath('0.name', 'Tanaka_1');
+
+        // 文字として読めない条件は、使わずに一覧を出す
+        foreach (['user_name[]=a', 'tag[]=a', 'user_name=%00', 'tag=%FF'] as $query) {
+            $this->get("/portfolios/search?{$query}")->assertOk();
+        }
+        $this->getJson('/autocomplete/users?query[]=a')->assertOk()->assertExactJson([]);
+    }
+
+    public function test_pages_cannot_be_embedded_in_other_sites(): void
+    {
+        $this->get('/portfolios')->assertHeader('X-Frame-Options', 'SAMEORIGIN')->assertHeader('X-Content-Type-Options', 'nosniff');
+    }
+
     public function test_search_by_tag_and_user_name(): void
     {
         $this->owner->update(['name' => '山田花子']);

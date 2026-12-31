@@ -13,7 +13,7 @@ export default function RankingList({
             <Head title={headerProps.title} />
             <RankingHeader {...headerProps} />
 
-            <main className="px-4 sm:px-8 py-10 max-w-4xl mx-auto">
+            <div className="px-4 sm:px-8 py-10 max-w-4xl mx-auto">
                 {portfolios.length === 0 ? (
                     <p className="text-gray-500 text-center text-lg">
                         ランキング対象の投稿がまだありません。
@@ -111,7 +111,7 @@ export default function RankingList({
                         ))}
                     </ol>
                 )}
-            </main>
+            </div>
         </div>
     );
 }

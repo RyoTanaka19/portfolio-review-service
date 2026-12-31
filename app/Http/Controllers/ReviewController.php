@@ -52,7 +52,7 @@ class ReviewController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'レビューしました！',
-                'review' => $review->load('user')
+                'review' => $review->load('user:id,name')
             ]);
         } catch (UniqueConstraintViolationException $e) {
             // ほぼ同時に2回送られたとき（データベースの決まりで2件目が止まる）
@@ -191,7 +191,7 @@ class ReviewController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'レビューを更新しました！',
-                'review' => $review->load('user')
+                'review' => $review->load('user:id,name')
             ]);
         } catch (\Throwable $e) {
             report($e); // 詳しい内容は記録にだけ残す

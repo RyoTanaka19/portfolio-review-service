@@ -115,7 +115,7 @@ export default function Header() {
                                 href="/portfolios"
                                 className="px-3 py-1 bg-purple-500 text-white rounded hover:bg-purple-600 text-sm"
                             >
-                                投稿一覧
+                                ポートフォリオ一覧
                             </Link>
                             <Link
                                 href="/review/rankings/total"
@@ -240,7 +240,7 @@ export default function Header() {
                                     className="px-3 py-1 bg-purple-500 text-white rounded hover:bg-purple-600 text-sm"
                                     onClick={() => setMobileMenuOpen(false)}
                                 >
-                                    投稿一覧
+                                    ポートフォリオ一覧
                                 </Link>
                                 <Link
                                     href="/review/rankings/total"

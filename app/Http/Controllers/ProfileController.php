@@ -48,7 +48,7 @@ class ProfileController extends Controller
             $user->makeVisible('email');
         }
 
-        $portfolios = $user->portfolios()->with('reviews', 'tags')->get();
+        $portfolios = $user->portfolios()->with('reviews', 'tags')->latest()->latest('id')->get();
 
         $profileImageUrl = $user->profile_image ? Storage::disk('s3')->url($user->profile_image) : null;
 
