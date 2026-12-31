@@ -9,9 +9,6 @@ class TagSeeder extends Seeder
 {
     public function run(): void
     {
-        // 既存のタグを全削除
-        Tag::truncate();
-
         $tags = [
             // 言語
             'Ruby', 'Python', 'Java', 'PHP', 'JavaScript', 'TypeScript',
@@ -30,10 +27,11 @@ class TagSeeder extends Seeder
         ];
 
         foreach ($tags as $name) {
-            Tag::create([
-                'name' => $name,
-                'type' => 'portfolio', // ポートフォリオ用タグ
-            ]);
+            // すでにあるタグは、そのまま残す（投稿に付いたタグが外れないように）
+            Tag::firstOrCreate(
+                ['name' => $name],
+                ['type' => 'portfolio'], // ポートフォリオ用タグ
+            );
         }
     }
 }
