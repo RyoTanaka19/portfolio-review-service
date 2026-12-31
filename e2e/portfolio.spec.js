@@ -185,6 +185,13 @@ test("利用規約・プライバシーポリシー・お問い合わせを開�
         await page.goto(url);
         await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
     }
+
+    // 規約の中のリンクから、ポリシーとお問い合わせへ進める
+    for (const [name, url] of [["プライバシーポリシー", /\/privacy$/], ["お問い合わせの画面", /\/contact$/]]) {
+        await page.goto("/terms");
+        await page.locator("section").getByRole("link", { name }).click();
+        await expect(page).toHaveURL(url);
+    }
 });
 
 test("トップ画面から、規約を開いたり、ログアウトしたりできる", async ({ page }) => {

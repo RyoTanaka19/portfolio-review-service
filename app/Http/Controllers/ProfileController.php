@@ -145,6 +145,8 @@ class ProfileController extends Controller
             Storage::disk('s3')->delete($user->profile_image);
         }
 
+        // お知らせは利用者と一緒には消えないため、先に消す
+        $user->notifications()->delete();
         $user->delete();
 
         $request->session()->invalidate();

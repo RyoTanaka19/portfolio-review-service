@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class ProfileTest extends TestCase
@@ -75,6 +77,19 @@ class ProfileTest extends TestCase
 
         $this->assertGuest();
         $this->assertNull($user->fresh());
+    }
+
+    public function test_received_notifications_are_deleted_with_the_account(): void
+    {
+        [$user, $other] = User::factory()->count(2)->create();
+        foreach ([$user, $other] as $owner) {
+            $owner->notifications()->create(['id' => Str::uuid(), 'type' => 'test', 'data' => ['message' => 'お知らせ']]);
+        }
+
+        $this->actingAs($user)->delete('/profile', ['password' => 'password'])->assertSessionHasNoErrors();
+
+        // 本人に届いたものだけが消え、ほかの人のお知らせは残る
+        $this->assertSame([$other->id], DB::table('notifications')->pluck('notifiable_id')->all());
     }
 
     public function test_correct_password_must_be_provided_to_delete_account(): void
