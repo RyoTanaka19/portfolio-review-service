@@ -181,8 +181,9 @@ class ReviewController extends Controller
             // レビューを更新
             $review->update($values);
 
-            // コメントが変更された場合、作品の投稿者に通知
-            if (!empty($review->comment)) {
+            // コメントか点数が変わったとき、作品の投稿者に通知（自分の作品への古いレビューなら送らない）
+            $changed = $review->wasChanged(['comment', 'technical', 'usability', 'design', 'user_focus']);
+            if ($changed && !empty($review->comment) && $review->user_id !== $portfolio->user_id) {
                 $portfolio->user->notify(new ReviewUpdated($review, $oldComment));
             }
 
@@ -225,8 +226,8 @@ class ReviewController extends Controller
         $review->checked = !$wasChecked;
         $review->save();
 
-        // 確認ステータス変更通知
-        if (!$wasChecked && $review->checked) {
+        // 確認ステータス変更通知（自分が書いたレビューなら送らない）
+        if (!$wasChecked && $review->checked && $review->user_id !== $user->id) {
             $review->user->notify(new ReviewChecked($user, $review));
         }
 

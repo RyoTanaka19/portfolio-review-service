@@ -86,6 +86,34 @@ class ReviewTest extends TestCase
         $this->postJson($this->url(), $this->input(3))->assertOk();
     }
 
+    public function test_update_is_notified_only_when_something_changed(): void
+    {
+        $review = Review::create(['user_id' => $this->reviewer->id, 'portfolio_id' => $this->portfolio->id, 'rating' => 4, ...$this->input()]);
+        $update = fn (array $input) => $this->actingAs($this->reviewer)->putJson("{$this->url()}/{$review->id}", $input)->assertOk();
+        $messages = fn () => Notification::sent($this->owner, ReviewUpdated::class)->map(fn ($n) => $n->toDatabase($this->owner)['message'])->all();
+
+        $update($this->input()); // 何も変えていない
+        $this->assertSame([], $messages());
+
+        $update($this->input(5)); // 点数だけ
+        $this->assertSame(["{$this->reviewer->name}さんがレビューの評価を変更しました"], $messages());
+
+        $update([...$this->input(5), 'comment' => '速いです']);
+        $this->assertStringContainsString('以前の内容: 使いやすいです → 現在の内容: 速いです', $messages()[1]);
+    }
+
+    public function test_owner_is_not_notified_about_own_old_review(): void
+    {
+        // 自分の作品にレビューできたころの記録
+        $review = Review::create(['user_id' => $this->owner->id, 'portfolio_id' => $this->portfolio->id, 'rating' => 4, ...$this->input()]);
+        $this->actingAs($this->owner);
+
+        $this->putJson("{$this->url()}/{$review->id}", $this->input(5))->assertOk();
+        $this->postJson("/reviews/{$review->id}/check")->assertOk()->assertJson(['checked' => true]);
+
+        Notification::assertNothingSent();
+    }
+
     public function test_mistakes_are_explained(): void
     {
         $this->app->setLocale('ja');
