@@ -1,0 +1,56 @@
+# 本番（Render）用の箱
+# 開発用（Dockerfile）との違い：画面を組み立て、コードを箱の中にコピーし、Apache で動かす
+
+# 1. ライブラリを入れる
+FROM composer:2 AS vendor
+WORKDIR /app
+COPY composer.json composer.lock ./
+RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-interaction --ignore-platform-reqs
+
+# 2. 画面（React）を組み立てる
+FROM node:22-slim AS assets
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY vite.config.js tailwind.config.js postcss.config.cjs jsconfig.json ./
+COPY resources ./resources
+# 画面の道順（ziggy）と、Laravel のページ番号の見た目を読むために必要
+COPY --from=vendor /app/vendor ./vendor
+# ブラウザのタブに出る名前
+ENV VITE_APP_NAME=PortfolioReview
+RUN npm run build
+
+# 3. 実際に動かす箱
+FROM php:8.2-apache
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libpq-dev \
+    && docker-php-ext-install pdo_pgsql opcache \
+    && a2enmod rewrite \
+    && echo "ServerName localhost" > /etc/apache2/conf-available/servername.conf \
+    && a2enconf servername \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+# Apache の公開フォルダを Laravel の public/ にする
+ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
+RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf \
+    && sed -ri -e 's!/var/www/!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf
+
+WORKDIR /var/www/html
+
+COPY . ./
+COPY --from=vendor /app/vendor ./vendor
+COPY --from=assets /app/public/build ./public/build
+
+# 公開した版（コミットの番号）を /version.txt で確かめられるようにする
+ARG RENDER_GIT_COMMIT=unknown
+RUN echo "${RENDER_GIT_COMMIT}" > public/version.txt \
+    && composer dump-autoload --optimize --no-dev \
+    && chown -R www-data:www-data storage bootstrap/cache
+
+COPY docker/start.sh /usr/local/bin/start.sh
+RUN chmod +x /usr/local/bin/start.sh
+
+CMD ["start.sh"]

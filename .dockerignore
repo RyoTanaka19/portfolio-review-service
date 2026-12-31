@@ -1,0 +1,21 @@
+# 本番の箱に入れないもの（.env には秘密のキーが入っているため、必ず除く）
+.env
+.env.*
+.git
+.github
+.DS_Store
+**/.DS_Store
+node_modules
+vendor
+public/build
+public/hot
+public/storage
+storage/logs/*
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/app/private/*
+storage/app/public/*
+bootstrap/cache/*.php
+tests
+docker-compose.yml
