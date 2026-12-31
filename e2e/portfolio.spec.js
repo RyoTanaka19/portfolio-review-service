@@ -165,6 +165,28 @@ test("AIレビュー分析は、投稿者にだけ見える", async ({ page, bro
     await expect(other.getByRole("heading", title)).toHaveCount(0);
 });
 
+test("レビューの削除は、モーダルで確かめてから行う", async ({ page }) => {
+    await login(page, "reviewer");
+    await page.goto("/portfolio/3");
+    await page.locator("form textarea").fill("消すレビュー");
+    await page.locator("form select").first().selectOption("5");
+    await page.getByRole("button", { name: "レビュー", exact: true }).click();
+    await expect(page.getByText("レビュー済みです")).toBeVisible();
+
+    await page.getByRole("button", { name: "削除", exact: true }).click();
+    const dialog = page.getByRole("dialog", { name: "このレビューを削除しますか？" });
+    await expect(dialog.getByRole("button", { name: "キャンセル" })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await expect(page.getByText("消すレビュー")).toBeVisible();
+
+    await page.getByRole("button", { name: "削除", exact: true }).click();
+    await dialog.getByRole("button", { name: "削除する" }).click();
+    await expect(page.getByText("レビューを削除しました")).toBeVisible();
+    await expect(dialog).toHaveCount(0);
+    await expect(page.getByText("消すレビュー")).toHaveCount(0);
+});
+
 test("ログインは入力がそろうと押せ、新規登録と再設定の画面へも進める", async ({ page }) => {
     await page.goto("/login");
     const form = page.locator(".auth-card");
@@ -342,4 +364,29 @@ test("プロフィール画像を選ぶと確認でき、保存できないと�
     // このテストでは、画像の保存先につながらない
     await page.getByRole("button", { name: "保存", exact: true }).first().click();
     await expect(page.getByText("画像を保存できませんでした")).toBeVisible({ timeout: 15_000 });
+});
+
+test("作品の削除は、モーダルで確かめてから行い、失敗したら理由が出る", async ({ page }) => {
+    await login(page, "owner");
+    await page.goto("/portfolios/search?tag=Ruby");
+    const card = page.locator("main.grid > div", { hasText: "見本の作品13" });
+    const open = card.getByRole("button", { name: "削除", exact: true });
+    const dialog = page.getByRole("dialog", { name: "このポートフォリオを削除しますか？" });
+
+    await open.click();
+    await expect(dialog).toContainText("見本の作品13");
+    await dialog.getByRole("button", { name: "キャンセル" }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(card).toBeVisible();
+
+    await page.route("**/portfolio/13", (route) => route.abort());
+    await open.click();
+    await dialog.getByRole("button", { name: "削除する" }).click();
+    await expect(dialog.getByRole("alert")).toContainText("削除できませんでした");
+    await page.unroute("**/portfolio/13");
+
+    await dialog.getByRole("button", { name: "削除する" }).click();
+    await expect(page.getByText("ポートフォリオを削除しました")).toBeVisible();
+    await expect(card).toHaveCount(0);
+    await expect(page.getByText("検索結果：1件")).toBeVisible();
 });
