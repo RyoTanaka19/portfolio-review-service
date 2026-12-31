@@ -70,6 +70,6 @@ services:
         sync: false
       - key: GOOGLE_REDIRECT_URI
         sync: false
-      # AI相談（Claude）のキー
+      # AIレビュー分析（Claude）のキー
       - key: ANTHROPIC_API_KEY
         sync: false

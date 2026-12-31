@@ -3,9 +3,16 @@ import axios from "axios";
 import ReviewForm from "@/Pages/Reviews/Partials/ReviewForm";
 import ReviewList from "@/Pages/Reviews/Partials/ReviewList";
 import ReviewChart from "@/Pages/Reviews/Partials/ReviewChart";
+import ReviewSummary from "@/Pages/Portfolios/Partials/ReviewSummary";
 import FlashMessage from "@/Components/FlashMessage/FlashMessage";
 
-export default function ReviewIndex({ portfolio, auth, errors, flash }) {
+export default function ReviewIndex({
+    portfolio,
+    reviewSummary,
+    auth,
+    errors,
+    flash,
+}) {
     const [reviews, setReviews] = useState(
         (portfolio.reviews || []).map((r) => ({
             ...r,
@@ -98,6 +105,16 @@ export default function ReviewIndex({ portfolio, auth, errors, flash }) {
             <div className="mb-6">
                 <ReviewChart reviews={reviews} />
             </div>
+
+            {/* AI のまとめは、投稿者にだけ出す */}
+            {reviewSummary && (
+                <ReviewSummary
+                    portfolioId={portfolio.id}
+                    reviewCount={reviews.length}
+                    initial={reviewSummary}
+                    onCreated={setFlashMessage}
+                />
+            )}
 
             <ReviewList
                 reviews={reviews}

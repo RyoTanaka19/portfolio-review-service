@@ -3,7 +3,13 @@ import { Head, Link } from "@inertiajs/react";
 import ReviewIndex from "@/Pages/Portfolios/Partials/PortfolioReviews";
 import AppLayout from "@/Layouts/AppLayout";
 
-export default function Show({ portfolio, auth, errors, flash }) {
+export default function Show({
+    portfolio,
+    reviewSummary,
+    auth,
+    errors,
+    flash,
+}) {
     return (
         <AppLayout auth={auth}>
             <Head title={portfolio.title} />
@@ -128,6 +134,7 @@ export default function Show({ portfolio, auth, errors, flash }) {
                         {auth?.user ? (
                             <ReviewIndex
                                 portfolio={portfolio}
+                                reviewSummary={reviewSummary}
                                 auth={auth}
                                 errors={errors}
                                 flash={flash}

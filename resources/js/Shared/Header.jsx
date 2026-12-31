@@ -43,9 +43,6 @@ export default function Header() {
 
                 {currentUser && (
                     <div className="flex items-center gap-4 mr-4">
-                        <span className="hidden xl:inline text-sm text-gray-500">
-                            こんにちは、{currentUser.name} さん
-                        </span>
                         <NotificationDropdown user={currentUser} />
                     </div>
                 )}
@@ -94,12 +91,6 @@ export default function Header() {
                                 className="px-3 py-1 bg-purple-500 text-white rounded hover:bg-purple-600 text-sm"
                             >
                                 投稿一覧
-                            </Link>
-                            <Link
-                                href="/advices/create"
-                                className="px-3 py-1 bg-green-500 text-white rounded hover:bg-green-600 text-sm"
-                            >
-                                AI相談
                             </Link>
                             <Link
                                 href="/review/rankings/total"
@@ -197,9 +188,6 @@ export default function Header() {
 
                         {currentUser ? (
                             <>
-                                <span className="text-sm text-gray-500">
-                                    こんにちは、{currentUser.name} さん
-                                </span>
                                 <Link
                                     href="/portfolios/create"
                                     className="px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600 text-sm"
@@ -213,13 +201,6 @@ export default function Header() {
                                     onClick={() => setMobileMenuOpen(false)}
                                 >
                                     投稿一覧
-                                </Link>
-                                <Link
-                                    href="/advices/create"
-                                    className="px-3 py-1 bg-green-500 text-white rounded hover:bg-green-600 text-sm"
-                                    onClick={() => setMobileMenuOpen(false)}
-                                >
-                                    AI相談
                                 </Link>
                                 <Link
                                     href="/review/rankings/total"

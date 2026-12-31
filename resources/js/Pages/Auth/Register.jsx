@@ -219,7 +219,7 @@ export default function Register({ status }) {
                             <p className="text-center text-sm">
                                 <Link
                                     href={route("login")}
-                                    className="text-gray-600 underline hover:text-gray-900"
+                                    className="text-blue-600 underline hover:text-blue-800"
                                 >
                                     すでに登録済みの方はこちら
                                 </Link>

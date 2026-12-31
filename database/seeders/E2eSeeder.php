@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Portfolio;
 use App\Models\Review;
+use App\Models\ReviewSummary;
 use App\Models\Tag;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -41,5 +42,19 @@ class E2eSeeder extends Seeder
         }
 
         Review::create(['user_id' => $reviewer->id, 'portfolio_id' => 2, 'rating' => 4, 'technical' => 4]);
+
+        // 前に作ったまとめ（そのあとレビューが変わったことにして、作り直せる状態にする）
+        ReviewSummary::create([
+            'portfolio_id' => 2,
+            'content' => [
+                'strengths' => [['item' => '技術力', 'detail' => '見本の強みです。']],
+                'weaknesses' => [],
+                'improvements' => [],
+                'advice' => [['title' => '見本のアドバイス', 'detail' => '見本の理由です。']],
+            ],
+            'scores' => ['technical' => ['average' => 4, 'count' => 1]],
+            'review_count' => 1,
+            'reviews_hash' => str_repeat('0', 64),
+        ]);
     }
 }
