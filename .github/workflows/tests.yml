@@ -66,3 +66,82 @@ jobs:
           cp .env.example .env
           php artisan key:generate
           php artisan test
+
+  # ブラウザを自動で動かして、画面の操作を確かめる
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres # このテストの間だけ使う空のデータベース
+          POSTGRES_DB: e2e
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      APP_URL: http://127.0.0.1:8000
+      APP_LOCALE: ja
+      # 画像の保存先には、つながらない場所を指定する
+      AWS_ACCESS_KEY_ID: dummy
+      AWS_SECRET_ACCESS_KEY: dummy
+      AWS_BUCKET: dummy
+      AWS_ENDPOINT: http://127.0.0.1:1
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_DATABASE: e2e
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          extensions: pdo_pgsql
+          coverage: none
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: PHPの部品を入れる
+        run: composer install --no-interaction --prefer-dist
+
+      - name: 画面とブラウザを用意する
+        run: |
+          npm ci
+          npm run build
+          npx playwright install --with-deps chromium
+
+      - name: サーバーを起動する
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          php artisan migrate --force
+          php artisan db:seed --class=E2eSeeder --force
+          php artisan serve --no-reload > server.log 2>&1 &
+          curl --retry 20 --retry-delay 1 --retry-connrefused -sf -o /dev/null http://127.0.0.1:8000/portfolios
+
+      - name: 画面のテストをする
+        run: npm run test:e2e
+
+      - name: 失敗したときの記録を残す
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-result
+          path: |
+            test-results
+            server.log
+          retention-days: 7

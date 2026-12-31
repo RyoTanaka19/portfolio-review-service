@@ -11,6 +11,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -62,17 +63,25 @@ class ProfileController extends Controller
     public function update(ProfileUpdateRequest $request)
     {
         $user = $request->user();
+        $oldImage = $user->profile_image;
+        $newImage = null;
 
         try {
             $data = $request->validated();
             unset($data['tags']); // タグは別処理
 
-            // 画像アップロード
+            // 画像アップロード（失敗したときに前の画像まで失わないよう、先に新しい画像を保存する）
             if ($request->hasFile('profile_image')) {
-                if ($user->profile_image) {
-                    Storage::disk('s3')->delete($user->profile_image);
+                $newImage = $request->file('profile_image')->store('profile_images', 's3') ?: null;
+
+                if ($newImage === null) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => '画像を保存できませんでした。時間をおいて、もう一度お試しください',
+                    ], 503);
                 }
-                $data['profile_image'] = $request->file('profile_image')->store('profile_images', 's3');
+
+                $data['profile_image'] = $newImage;
             }
 
             $user->fill($data);
@@ -81,9 +90,16 @@ class ProfileController extends Controller
                 $user->email_verified_at = null;
             }
 
-            // タグ同期
-            $user->tags()->sync($request->input('tags', []));
-            $user->save();
+            DB::transaction(function () use ($user, $request) {
+                $user->tags()->sync($request->input('tags', []));
+                $user->save();
+            });
+
+            // 新しい画像に替わったあとで、古い画像を消す
+            if ($newImage && $oldImage) {
+                Storage::disk('s3')->delete($oldImage);
+            }
+
             $user->load('tags');
             $user->makeVisible('email'); // 保存後も編集画面にメールアドレスを出すため
 
@@ -98,6 +114,11 @@ class ProfileController extends Controller
             ]);
         } catch (\Throwable $e) {
             report($e); // 詳しい内容は記録にだけ残す
+
+            // 更新できなかったときは、使われない新しい画像を残さない
+            if ($newImage && $user->fresh()?->profile_image !== $newImage) {
+                Storage::disk('s3')->delete($newImage);
+            }
 
             return response()->json([
                 'success' => false,
