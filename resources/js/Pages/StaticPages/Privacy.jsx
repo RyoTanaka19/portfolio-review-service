@@ -19,7 +19,7 @@ export default function Privacy() {
                         以下のとおりプライバシーポリシー（以下，「本ポリシー」といいます。）を定めます。
                     </p>
 
-                    <div className="space-y-10 prose prose-sm md:prose-base max-w-none">
+                    <div className="space-y-10 prose prose-sm md:prose-base max-w-none [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:my-2">
                         <section>
                             <h2 className="text-xl md:text-2xl font-semibold mb-4 border-l-4 border-blue-500 pl-3 bg-blue-50 rounded">
                                 お客様から取得する情報
@@ -84,6 +84,38 @@ export default function Privacy() {
 
                         <section>
                             <h2 className="text-xl md:text-2xl font-semibold mb-4 border-l-4 border-blue-500 pl-3 bg-blue-50 rounded">
+                                AIに送る内容
+                            </h2>
+                            <p>
+                                「AI相談」では、AI（Anthropic社のClaude）を使います。
+                                そのため、AI相談に入力された次の内容を、Anthropic社に送ります。
+                            </p>
+                            <ul>
+                                <li>サービス名</li>
+                                <li>サービスの概要</li>
+                                <li>ターゲットユーザー</li>
+                                <li>悩み・相談したいこと</li>
+                            </ul>
+                            <p>
+                                ユーザー名・メールアドレス・パスワードは、AIに送りません。
+                                氏名や連絡先など、個人を特定できる情報は入力しないでください。
+                            </p>
+                            <p>
+                                送った内容は、Anthropic社の規約とプライバシーポリシーに従って扱われます。詳しくは{" "}
+                                <a
+                                    href="https://www.anthropic.com/legal/privacy"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-blue-600 hover:underline"
+                                >
+                                    Anthropic社のプライバシーポリシー
+                                </a>
+                                をご覧ください。
+                            </p>
+                        </section>
+
+                        <section>
+                            <h2 className="text-xl md:text-2xl font-semibold mb-4 border-l-4 border-blue-500 pl-3 bg-blue-50 rounded">
                                 第三者提供
                             </h2>
                             <p>
@@ -128,8 +160,10 @@ export default function Privacy() {
                     </div>
 
                     <div className="flex justify-end mt-14">
-                        <p className="text-sm text-gray-500">
+                        <p className="text-sm text-gray-500 text-right">
                             2025年9月28日 制定
+                            <br />
+                            2027年1月1日 改定
                         </p>
                     </div>
                 </div>

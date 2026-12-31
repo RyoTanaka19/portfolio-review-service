@@ -146,6 +146,13 @@ test("Googleで登録した人は、「退会する」と入力して退会で�
     await expect(page.getByText("アカウントと関連データがすべて削除されました")).toBeVisible();
 });
 
+test("利用規約・プライバシーポリシー・お問い合わせを開ける", async ({ page }) => {
+    for (const [url, title] of [["/terms", "利用規約"], ["/privacy", "プライバシーポリシー"], ["/contact", "お問い合わせ"]]) {
+        await page.goto(url);
+        await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+    }
+});
+
 test("プロフィール画像を選ぶと確認でき、保存できないときは理由が出る", async ({ page }) => {
     await login(page, "owner");
     await page.goto("/profile");

@@ -96,8 +96,7 @@ Route::middleware(['auth'])->group(function () {
 */
 Route::get('/portfolios', [PortfolioController::class, 'index'])->name('portfolios.index');
 Route::get('/portfolios/search', [PortfolioController::class, 'search'])->name('portfolios.search');
-Route::get('/portfolio/{portfolio}', [PortfolioController::class, 'show'])
-    ->whereNumber('portfolio')->name('portfolio.show');
+Route::get('/portfolio/{portfolio}', [PortfolioController::class, 'show'])->name('portfolio.show');
 
 /*
 |--------------------------------------------------------------------------
@@ -108,12 +107,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // ポートフォリオ管理
     Route::get('/portfolios/create', [PortfolioController::class, 'create'])->name('portfolios.create');
     Route::post('/portfolios', [PortfolioController::class, 'store'])->name('portfolios.store');
-    Route::get('/portfolios/{portfolio}/edit', [PortfolioController::class, 'edit'])
-        ->whereNumber('portfolio')->name('portfolios.edit');
-    Route::put('/portfolios/{portfolio}', [PortfolioController::class, 'update'])
-        ->whereNumber('portfolio')->name('portfolios.update');
-    Route::delete('/portfolio/{portfolio}', [PortfolioController::class, 'destroy'])
-        ->whereNumber('portfolio')->name('portfolio.destroy');
+    Route::get('/portfolios/{portfolio}/edit', [PortfolioController::class, 'edit'])->name('portfolios.edit');
+    Route::put('/portfolios/{portfolio}', [PortfolioController::class, 'update'])->name('portfolios.update');
+    Route::delete('/portfolio/{portfolio}', [PortfolioController::class, 'destroy'])->name('portfolio.destroy');
 
     // ポートフォリオアクセス関連
     Route::get('/portfolio/{portfolio}/visit', [AccessController::class, 'track'])->name('portfolio.visit');
@@ -125,8 +121,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/tags/portfolio', [TagController::class, 'portfolioTags'])->name('tags.portfolioTags');
 
     // レビュー関連
-    Route::post('/portfolio/{portfolio}/reviews', [ReviewController::class, 'store'])
-        ->whereNumber('portfolio')->name('reviews.store');
+    Route::post('/portfolio/{portfolio}/reviews', [ReviewController::class, 'store'])->name('reviews.store');
     Route::delete('/portfolio/{portfolio}/reviews/{reviewId}', [ReviewController::class, 'destroy'])
         ->name('reviews.destroy');
     Route::put('/portfolio/{portfolio}/reviews/{review}', [ReviewController::class, 'update']);
@@ -137,7 +132,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/advices/create', [AdviceController::class, 'create'])->name('advices.create');
     // 失敗は1日の回数に数えないため、続けて何度も送られないように1分10回までにする
     Route::post('/advices', [AdviceController::class, 'store'])->middleware('throttle:10,1')->name('api.advices.store');
-    Route::delete('/advices/{id}', [AdviceController::class, 'destroy'])->name('api.advices.destroy');
+    Route::delete('/advices/{id}', [AdviceController::class, 'destroy'])->where('id', '[0-9]{1,18}')->name('api.advices.destroy');
 
     // プロフィール
     Route::get('/profile/{user}', [ProfileController::class, 'show'])->name('profile.show');
