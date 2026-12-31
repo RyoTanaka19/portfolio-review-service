@@ -194,6 +194,36 @@ test("利用規約・プライバシーポリシー・お問い合わせを開�
     }
 });
 
+test("ログインしていなくても、お問い合わせを送れる", async ({ page }) => {
+    await page.goto("/contact");
+    const submit = page.getByRole("button", { name: "送信する" });
+    await page.getByLabel("お名前").fill("見本の人");
+    await page.getByLabel("メールアドレス").fill("visitor@example.com");
+    await expect(submit).toBeDisabled(); // 内容を書くまで押せない
+
+    const content = page.getByLabel("お問い合わせ内容");
+    const sent = page.getByText("お問い合わせを送信しました");
+    for (const text of ["1回目", "2回目", "3回目"]) {
+        await content.fill(text);
+        await submit.click();
+        await expect(content).toHaveValue(""); // 続けて送っても、前の文が残らない
+        await expect(sent).toBeVisible();
+    }
+
+    // 送れなかったときは、書いた文を残し、前の「送信しました」は消す
+    await content.fill("4回目");
+    await submit.click();
+    await expect(page.getByRole("alert")).toContainText("送信の回数が多すぎます");
+    await expect(content).toHaveValue("4回目");
+    await expect(sent).toHaveCount(0);
+
+    // ログイン中は、名前とメールアドレスがはじめから入っている
+    await login(page, "owner");
+    await page.goto("/contact");
+    await expect(page.getByLabel("お名前")).toHaveValue("見本作者");
+    await expect(page.getByLabel("メールアドレス")).toHaveValue("owner@example.com");
+});
+
 test("トップ画面から、規約を開いたり、ログアウトしたりできる", async ({ page }) => {
     await page.goto("/");
     for (const name of ["ポートフォリオ一覧", "ログイン", "新規登録"]) {

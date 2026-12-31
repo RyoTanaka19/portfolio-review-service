@@ -7,7 +7,7 @@ input::-ms-reveal {
     display: none;
 }
 
-/* ログイン・新規登録などの画面 */
+/* ログイン・新規登録・お問い合わせなどの画面 */
 @media (min-width: 1024px) {
     /* ヘッダーとフッターを除いた、見えている範囲の真ん中に置く */
     .auth-screen {
@@ -18,6 +18,7 @@ input::-ms-reveal {
 
 /* 縦にも余裕のある画面では、文字と入力欄を大きくする */
 @media (min-width: 1024px) and (min-height: 900px) {
+    .auth-card h1,
     .auth-card h2 {
         font-size: 1.875rem;
         line-height: 2.25rem;
@@ -30,6 +31,7 @@ input::-ms-reveal {
         line-height: 1.5rem;
     }
 
+    .auth-card textarea,
     .auth-card input:not([type="checkbox"]) {
         padding-block: 0.75rem;
         font-size: 1.125rem;

@@ -20,12 +20,4 @@ class StaticPagesController extends Controller
             'title' => 'プライバシーポリシー',
         ]);
     }
-
-    // お問い合わせフォーム画面（GET）
-    public function form()
-    {
-        return Inertia::render('StaticPages/ContactForm', [
-            'title' => 'お問い合わせ',
-        ]);
-    }
 }

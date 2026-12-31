@@ -46,6 +46,9 @@ services:
         value: PortfolioReview
       - key: RESEND_KEY
         sync: false
+      # お問い合わせを受け取るメールアドレス（お試しの送信元では、Resend に登録したアドレスにだけ届く）
+      - key: CONTACT_TO_ADDRESS
+        sync: false
       # プロフィール画像の保存場所（S3 と同じ使い方ができるもの）
       - key: FILESYSTEM_DISK
         value: s3
