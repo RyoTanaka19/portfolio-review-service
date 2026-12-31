@@ -43,9 +43,6 @@ export default function Header() {
 
                 {currentUser && (
                     <div className="flex items-center gap-4 mr-4">
-                        <span className="hidden xl:inline text-sm text-gray-500">
-                            こんにちは、{currentUser.name} さん
-                        </span>
                         <NotificationDropdown user={currentUser} />
                     </div>
                 )}
@@ -191,9 +188,6 @@ export default function Header() {
 
                         {currentUser ? (
                             <>
-                                <span className="text-sm text-gray-500">
-                                    こんにちは、{currentUser.name} さん
-                                </span>
                                 <Link
                                     href="/portfolios/create"
                                     className="px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600 text-sm"
