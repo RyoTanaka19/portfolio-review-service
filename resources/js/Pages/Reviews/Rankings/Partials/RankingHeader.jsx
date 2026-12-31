@@ -54,7 +54,7 @@ export default function RankingHeader({ title, description, activeKey }) {
 
     // ヘッダー背景のグラデーション
     const gradientBg = {
-        total: "bg-gradient-to-r from-red-500 via-yellow-500 via-green-500 via-blue-500 to-purple-500",
+        total: "bg-gradient-to-r from-orange-200 to-orange-100",
         technical: "bg-gradient-to-r from-blue-200 to-blue-100",
         usability: "bg-gradient-to-r from-green-200 to-green-100",
         design: "bg-gradient-to-r from-pink-200 to-pink-100",
