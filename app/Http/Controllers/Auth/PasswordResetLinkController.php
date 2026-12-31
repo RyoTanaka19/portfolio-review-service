@@ -6,9 +6,9 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
-use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use Throwable;
 
 class PasswordResetLinkController extends Controller
 {
@@ -38,19 +38,14 @@ class PasswordResetLinkController extends Controller
             'email.email' => '正しいメールアドレスを入力してください。',
         ]);
 
-        // パスワードリセットリンクを送信
-        $status = Password::sendResetLink(
-            $request->only('email') // email のみ取得
-        );
-
-        // 送信成功時
-        if ($status === Password::RESET_LINK_SENT) {
-            return back()->with('status', __($status)); // 成功メッセージをフラッシュ
+        // 登録があるかを他人が調べられないように、結果にかかわらず同じ文を返す
+        // （登録がない・続けて送った・メールを送れなかった、のどれでも同じにする）
+        try {
+            Password::sendResetLink($request->only('email'));
+        } catch (Throwable $e) {
+            report($e);
         }
 
-        // 送信失敗時（ユーザー存在しない場合など）
-        throw ValidationException::withMessages([
-            'email' => [trans($status)], // エラーメッセージを email フィールドに紐付け
-        ]);
+        return back()->with('status', __('passwords.sent'));
     }
 }

@@ -46,9 +46,9 @@ export default function Login({ status, canResetPassword }) {
                     )}
 
                     <div className="auth-card bg-white shadow-md rounded-lg px-8 py-10 lg:px-12">
-                        <h2 className="text-2xl font-bold text-center text-blue-400 mb-6">
+                        <h1 className="text-2xl font-bold text-center text-blue-400 mb-6">
                             ログイン
-                        </h2>
+                        </h1>
 
                         <form onSubmit={submit} className="space-y-4">
                             {/* メール */}

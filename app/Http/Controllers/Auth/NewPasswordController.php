@@ -60,7 +60,8 @@ class NewPasswordController extends Controller
 
         // 失敗時はバリデーションエラーとして返す
         throw ValidationException::withMessages([
-            'email' => [trans($status)],
+            // 登録があるかを他人が調べられないように、登録がないときも同じ文にする
+            'email' => [__('passwords.token')],
         ]);
     }
 }

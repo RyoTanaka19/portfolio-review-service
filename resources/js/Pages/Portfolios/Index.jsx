@@ -49,7 +49,10 @@ export default function Index({
                 );
             }
         }
-        setPortfolioList((prev) => prev.filter((p) => p.id !== id));
+        const rest = portfolioList.filter((p) => p.id !== id);
+        setPortfolioList(rest);
+        // このページの作品がなくなったら、前のページを出す
+        if (rest.length === 0) fetchPage(pagination.current_page);
         setPagination((prev) => ({ ...prev, total: prev.total - 1 }));
         setFlashMessage({
             message: "ポートフォリオを削除しました",
@@ -107,7 +110,7 @@ export default function Index({
                 </div>
 
                 {/* ポートフォリオ一覧 */}
-                <main className="px-4 md:px-8 py-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="px-4 md:px-8 py-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                     {portfolioList?.map((p) => (
                         <PortfolioCard key={p.id} portfolio={p}>
                             <div className="mt-2 flex justify-between items-center">
@@ -146,7 +149,13 @@ export default function Index({
                             )}
                         </PortfolioCard>
                     ))}
-                </main>
+                </div>
+
+                {!searched && portfolioList.length === 0 && (
+                    <p className="px-4 text-center text-gray-600">
+                        まだ、作品がありません。
+                    </p>
+                )}
 
                 {portfolioList.length > 0 && (
                     <Pagination

@@ -90,6 +90,41 @@ class PasswordResetTest extends TestCase
         $this->assertSame([$other->id], DB::table('sessions')->pluck('user_id')->all());
     }
 
+    public function test_nobody_can_find_out_whether_an_email_is_registered(): void
+    {
+        $user = User::factory()->create();
+        $send = fn (string $email) => $this->post('/forgot-password', ['email' => $email])->assertSessionHasNoErrors()->getSession()->get('status');
+        $same = __('passwords.sent');
+
+        Notification::fake();
+        $this->assertSame($same, $send('nobody@example.com'));
+        Notification::assertNothingSent();
+        $this->assertSame($same, $send($user->email));
+        $this->assertSame($same, $send($user->email)); // 続けて送ったとき
+        Notification::assertSentToTimes($user, CustomResetPassword::class, 1);
+
+        // 60秒たつまでは送らず、たったら送る
+        $this->travel(58)->seconds();
+        $send($user->email);
+        Notification::assertSentToTimes($user, CustomResetPassword::class, 1);
+        $this->travel(5)->seconds();
+        $send($user->email);
+        Notification::assertSentToTimes($user, CustomResetPassword::class, 2);
+
+        // メールを送れなかったとき
+        $this->travel(1)->hours();
+        Password::shouldReceive('sendResetLink')->once()->andThrow(new \RuntimeException('送れない'));
+        $this->assertSame($same, $send($user->email));
+    }
+
+    public function test_reset_error_is_the_same_whether_registered_or_not(): void
+    {
+        foreach ([User::factory()->create()->email, 'nobody@example.com'] as $email) {
+            $this->post('/reset-password', ['token' => 'wrong', 'email' => $email, 'password' => 'new-password', 'password_confirmation' => 'new-password'])
+                ->assertSessionHasErrors(['email' => __('passwords.token')]);
+        }
+    }
+
     public function test_reset_password_needs_eight_characters(): void
     {
         $user = User::factory()->create();

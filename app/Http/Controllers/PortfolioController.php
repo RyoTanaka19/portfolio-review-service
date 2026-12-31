@@ -4,12 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Helpers\PortfolioHelper;
 use App\Helpers\ReviewHelper;
+use App\Helpers\SearchText;
 use App\Http\Requests\PortfolioRequest;
 use App\Models\Portfolio;
 use App\Models\Tag;
 use App\Services\OgImageFetcher;
 use App\Services\ReviewSummaryDailyLimit;
 use Closure;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
@@ -18,57 +20,48 @@ use Throwable;
 
 class PortfolioController extends Controller
 {
-    // 投稿一覧表示（検索対応）
+    // 投稿一覧表示
     public function index()
     {
-        $userId = auth()->id();
-
-        $portfolios = Portfolio::with(['tags', 'reviews.user', 'user', 'bookmarks'])
-            ->paginate(10)
-            ->through(fn($p) => PortfolioHelper::mapPortfolio($p, $userId));
-
-        $allTags = Tag::where('type', 'portfolio')->pluck('name');
-
-        return Inertia::render('Portfolios/Index', [
-            'portfolios' => $portfolios,
-            'filters' => [],
-            'auth' => $userId ? ['user' => ['id' => $userId, 'name' => auth()->user()->name]] : null,
-            'allTags' => $allTags,
+        return $this->list(Portfolio::query(), 'portfolios.index', [
             'flash' => session('flash') ?? [],
             'errors' => session('errors') ? session('errors')->getBag('default')->toArray() : [],
         ]);
     }
 
+    // 投稿の検索
     public function search(Request $request)
     {
-        $userId = auth()->id();
+        // 文字として読めない条件は使わない
+        $filters = array_filter($request->only(['user_name', 'tag']), SearchText::isValid(...));
 
-        $query = Portfolio::with(['tags', 'reviews.user', 'user', 'bookmarks']);
+        $query = Portfolio::query()
+            // ユーザー名で絞り込み（一部だけでも、大文字と小文字が違っても見つける）
+            ->when($filters['user_name'] ?? null, fn ($q, $name) => $q->whereHas('user',
+                fn ($q) => $q->whereLike('name', SearchText::contains($name))))
+            // タグで絞り込み（完全一致）
+            ->when($filters['tag'] ?? null, fn ($q, $tag) => $q->whereHas('tags', fn ($q) => $q->where('name', $tag)));
 
-        // ユーザー名で絞り込み（部分一致のまま）
-        if ($request->filled('user_name')) {
-            $query->whereHas('user', fn($q) =>
-                $q->where('name', 'like', "%{$request->user_name}%")
-            );
+        return $this->list($query, 'portfolios.search', filters: $filters);
+    }
+
+    // 作品を新しい順に並べて、一覧の画面に出す
+    private function list(Builder $query, string $route, array $props = [], array $filters = [])
+    {
+        $user = auth()->user();
+        $portfolios = $query->with(['tags', 'reviews', 'user', 'bookmarks'])->latest()->latest('id')->paginate(10);
+
+        // ないページのときは、最後のページを出す
+        if ($portfolios->currentPage() > $portfolios->lastPage()) {
+            return to_route($route, [...$filters, 'page' => $portfolios->lastPage()]);
         }
-
-        // タグで絞り込み（完全一致）
-        if ($request->filled('tag')) {
-            $query->whereHas('tags', fn($q) =>
-                $q->where('name', $request->tag)
-            );
-        }
-
-        $portfolios = $query->paginate(10)
-            ->through(fn($p) => PortfolioHelper::mapPortfolio($p, $userId));
-
-        $allTags = Tag::where('type', 'portfolio')->pluck('name');
 
         return Inertia::render('Portfolios/Index', [
-            'portfolios' => $portfolios,
-            'filters' => $request->only(['user_name', 'tag']),
-            'auth' => $userId ? ['user' => ['id' => $userId, 'name' => auth()->user()->name]] : null,
-            'allTags' => $allTags,
+            'portfolios' => $portfolios->through(fn ($p) => PortfolioHelper::mapPortfolio($p, $user?->id)),
+            'filters' => $filters,
+            'auth' => $user ? ['user' => $user->only(['id', 'name'])] : null,
+            'allTags' => Tag::where('type', 'portfolio')->pluck('name'),
+            ...$props,
         ]);
     }
 

@@ -38,7 +38,7 @@ export default function Index({ portfolios: initialPortfolios = [], auth }) {
                     onClose={() => setFlashMessage(null)}
                 />
 
-                <main className="px-4 py-8 max-w-6xl mx-auto">
+                <div className="px-4 py-8 max-w-6xl mx-auto">
                     {portfolioList.length === 0 ? (
                         <div className="flex justify-center items-center h-64">
                             <p className="text-gray-500 text-lg font-medium">
@@ -124,7 +124,7 @@ export default function Index({ portfolios: initialPortfolios = [], auth }) {
                             ))}
                         </div>
                     )}
-                </main>
+                </div>
             </div>
         </AppLayout>
     );

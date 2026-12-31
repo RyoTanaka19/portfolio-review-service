@@ -85,6 +85,7 @@ class BookmarkController extends Controller
         // ユーザーがブックマークしたポートフォリオを取得し、関連情報をロード
         $bookmarks = Bookmark::with('portfolio.user', 'portfolio.tags', 'portfolio.reviews.user')
             ->where('user_id', $user->id)
+            ->latest('id') // 新しくお気に入りに入れた順
             ->get()
             ->map(function ($b) use ($user) {
                 $p = $b->portfolio;  // ポートフォリオ情報
