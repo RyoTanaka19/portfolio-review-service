@@ -28,4 +28,42 @@ class RegistrationTest extends TestCase
         $this->assertAuthenticated();
         $response->assertRedirect(route('portfolios.index', absolute: false));
     }
+
+    public function test_only_ten_accounts_can_be_registered_in_an_hour_from_the_same_address(): void
+    {
+        for ($i = 1; $i <= 10; $i++) {
+            $this->register($i, '203.0.113.1')->assertSessionHasNoErrors();
+        }
+        $this->register(11, '203.0.113.1')->assertSessionHasErrors('email');
+        $this->assertDatabaseCount('users', 10);
+
+        // ほかの接続元の人は、登録できる
+        $this->register(12, '203.0.113.2')->assertSessionHasNoErrors();
+
+        // 1時間たつと、また登録できる
+        $this->travel(61)->minutes();
+        $this->register(13, '203.0.113.1')->assertSessionHasNoErrors();
+    }
+
+    public function test_input_mistakes_are_not_counted(): void
+    {
+        for ($i = 1; $i <= 11; $i++) {
+            $this->post('/register', ['email' => 'まちがい'])->assertSessionHasErrors('email');
+        }
+
+        $this->register(1, '203.0.113.1')->assertSessionHasNoErrors();
+        $this->assertDatabaseCount('users', 1);
+    }
+
+    private function register(int $number, string $address)
+    {
+        auth()->logout();
+
+        return $this->flushSession()->withHeader('CF-Connecting-IP', $address)->post('/register', [
+            'name' => "見本{$number}",
+            'email' => "user{$number}@example.com",
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ]);
+    }
 }

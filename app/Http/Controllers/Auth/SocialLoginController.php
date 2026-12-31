@@ -69,10 +69,9 @@ class SocialLoginController extends Controller
             if (! $user->hasVerifiedEmail()) {
                 $user->forceFill([
                     'password' => Hash::make(Str::random(40)),
-                    'remember_token' => Str::random(60),
                     'email_verified_at' => now(), // Googleで本人と確認できたため
                 ]);
-                DB::table('sessions')->where('user_id', $user->id)->delete();
+                $user->logoutEverywhere();
             }
 
             $user->forceFill(['social_id' => $googleId])->save();

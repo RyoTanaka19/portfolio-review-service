@@ -27,6 +27,8 @@ class E2eSeeder extends Seeder
         $owner = User::factory()->create(['name' => '見本作者', 'email' => 'owner@example.com']);
         $reviewer = User::factory()->create(['name' => '見本評価者', 'email' => 'reviewer@example.com']);
 
+        User::factory()->create(['name' => 'Googleの人', 'email' => 'google@example.com', 'social_id' => 'google-1']);
+
         // PHPの作品を11件（2ページになる数）と、Rubyの作品を2件
         foreach (range(1, 13) as $i) {
             $portfolio = Portfolio::create([

@@ -8,7 +8,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password as PasswordBroker; // ←ファサードは別名にする
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password; // ←バリデーション用のPassword
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -47,8 +46,8 @@ class NewPasswordController extends Controller
             function ($user) use ($request) {
                 $user->forceFill([
                     'password' => Hash::make($request->password),
-                    'remember_token' => Str::random(60),
                 ])->save();
+                $user->logoutEverywhere();
 
                 event(new PasswordReset($user));
             }

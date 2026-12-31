@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 
@@ -31,9 +33,16 @@ class PasswordController extends Controller
             ]);
 
             // パスワードをハッシュ化して更新
-            $request->user()->update([
-                'password' => Hash::make($validated['password']),
-            ]);
+            $user = $request->user();
+            $remember = $request->hasCookie(Auth::guard('web')->getRecallerName());
+
+            DB::transaction(function () use ($user, $validated) {
+                $user->update(['password' => Hash::make($validated['password'])]);
+                $user->logoutEverywhere();
+            });
+
+            // 今使っている端末だけ、ログインし直した状態にする
+            Auth::guard('web')->login($user, $remember);
 
             // 成功レスポンスを返す
             return response()->json([

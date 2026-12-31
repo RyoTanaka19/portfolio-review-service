@@ -94,4 +94,28 @@ class ProfileTest extends TestCase
 
         $this->assertNotNull($user->fresh());
     }
+
+    public function test_google_user_can_delete_account_by_typing_the_words(): void
+    {
+        $user = User::factory()->create(['social_id' => 'google-1']);
+
+        $this->actingAs($user)->get('/profile')
+            ->assertInertia(fn ($page) => $page->where('usesGoogle', true));
+
+        $this->delete('/profile', ['confirmation' => 'はい'])->assertSessionHasErrors('confirmation');
+        $this->assertNotNull($user->fresh());
+
+        $this->delete('/profile', ['confirmation' => '退会する'])->assertSessionHasNoErrors()->assertRedirect('/');
+        $this->assertGuest();
+        $this->assertNull($user->fresh());
+    }
+
+    public function test_user_without_google_cannot_delete_account_by_typing_the_words(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->delete('/profile', ['confirmation' => '退会する'])->assertSessionHasErrors('password');
+
+        $this->assertNotNull($user->fresh());
+    }
 }

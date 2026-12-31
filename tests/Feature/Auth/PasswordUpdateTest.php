@@ -5,6 +5,7 @@ namespace Tests\Feature\Auth;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class PasswordUpdateTest extends TestCase
@@ -45,5 +46,24 @@ class PasswordUpdateTest extends TestCase
 
         $response->assertUnprocessable()->assertJsonValidationErrors('current_password');
         $this->assertTrue(Hash::check('password', $user->refresh()->password));
+    }
+
+    public function test_other_devices_are_logged_out_when_password_is_updated(): void
+    {
+        [$user, $other] = User::factory()->count(2)->create();
+        $token = $user->remember_token;
+        foreach ([$user, $other] as $owner) {
+            DB::table('sessions')->insert(['id' => "device-{$owner->id}", 'user_id' => $owner->id, 'payload' => '', 'last_activity' => time()]);
+        }
+
+        $this->actingAs($user)->put('/password', [
+            'current_password' => 'password',
+            'password' => 'new-password',
+            'password_confirmation' => 'new-password',
+        ])->assertOk();
+
+        $this->assertAuthenticatedAs($user); // 今使っている端末は、そのまま
+        $this->assertNotSame($token, $user->fresh()->remember_token);
+        $this->assertSame([$other->id], DB::table('sessions')->pluck('user_id')->all());
     }
 }
