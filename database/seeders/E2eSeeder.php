@@ -36,7 +36,7 @@ class E2eSeeder extends Seeder
                 'user_id' => $owner->id,
                 'title' => "見本の作品{$i}",
                 'description' => '画面のテストで使う作品',
-                'service_url' => 'https://example.com/',
+                'service_url' => $i === 12 ? 'https://closed.invalid/' : 'https://example.com/', // 12は、もう開けないサイト
             ]);
             $portfolio->tags()->sync(Tag::where('name', $i <= 11 ? 'PHP' : 'Ruby')->pluck('id'));
         }

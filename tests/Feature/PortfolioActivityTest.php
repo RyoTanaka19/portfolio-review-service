@@ -7,6 +7,7 @@ use App\Models\Portfolio;
 use App\Models\Review;
 use App\Models\User;
 use App\Notifications\ReviewCreated;
+use App\Services\SiteChecker;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Tests\TestCase;
@@ -26,6 +27,7 @@ class PortfolioActivityTest extends TestCase
     {
         parent::setUp();
         [$this->owner, $this->visitor] = User::factory()->count(2)->create();
+        $this->mock(SiteChecker::class)->shouldReceive('isGone')->andReturn(false); // 外のサイトにつながない
     }
 
     private function portfolio(string $title = '読書メモ'): Portfolio

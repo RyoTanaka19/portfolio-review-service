@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Head, Link, router, usePage } from "@inertiajs/react";
+import ServiceLink from "@/Components/ServiceLink";
 import AppLayout from "@/Layouts/AppLayout";
 import axios from "axios";
 import BookmarkButton from "@/Components/Bookmark/BookmarkButton";
@@ -193,16 +194,7 @@ export default function Index({
                                 </div>
 
                                 <div className="mt-2 flex justify-between items-center">
-                                    {p.service_url && (
-                                        <a
-                                            href={`/portfolio/${p.id}/visit`}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="text-blue-500 text-sm hover:underline"
-                                        >
-                                            サイトを見る →
-                                        </a>
-                                    )}
+                                    <ServiceLink portfolio={p} />
                                     {auth?.user && (
                                         <BookmarkButton
                                             portfolioId={p.id}

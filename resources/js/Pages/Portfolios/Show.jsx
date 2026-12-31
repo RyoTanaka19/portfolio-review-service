@@ -1,6 +1,7 @@
 import React from "react";
 import { Head, Link } from "@inertiajs/react";
 import ReviewIndex from "@/Pages/Portfolios/Partials/PortfolioReviews";
+import ServiceLink from "@/Components/ServiceLink";
 import AppLayout from "@/Layouts/AppLayout";
 
 export default function Show({
@@ -83,14 +84,12 @@ export default function Show({
                                 <h2 className="text-xl font-semibold mb-2 text-gray-700">
                                     作品URL
                                 </h2>
-                                <a
-                                    href={`/portfolio/${portfolio.id}/visit`}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="text-blue-500 hover:underline break-all"
+                                <ServiceLink
+                                    portfolio={portfolio}
+                                    linkClassName="text-blue-500 hover:underline break-all"
                                 >
                                     {portfolio.service_url}
-                                </a>
+                                </ServiceLink>
                             </div>
                         )}
 
@@ -151,7 +150,7 @@ export default function Show({
                         )}
 
                         {/* Twitterシェアボタン */}
-                        {auth?.user && portfolio.service_url && (
+                        {auth?.user && !portfolio.service_closed && (
                             <div className="mb-6 text-center">
                                 <a
                                     href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(

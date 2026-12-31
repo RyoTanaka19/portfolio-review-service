@@ -13,6 +13,10 @@ export default function PortfolioForm({
         initialData.description || ""
     );
     const [serviceUrl, setServiceUrl] = useState(initialData.service_url || "");
+    const [serviceClosed, setServiceClosed] = useState(
+        Boolean(initialData.service_closed)
+    );
+    const isEdit = method.toLowerCase() === "put";
     const [repositoryUrl, setRepositoryUrl] = useState(
         initialData.repository_url || ""
     );
@@ -38,7 +42,10 @@ export default function PortfolioForm({
 
         // FormData 作成
         const formData = new FormData();
-        if (method.toLowerCase() === "put") formData.append("_method", "put");
+        if (isEdit) {
+            formData.append("_method", "put");
+            formData.append("service_closed", serviceClosed ? "1" : "0");
+        }
         formData.append("title", title);
         formData.append("description", description);
         formData.append("service_url", serviceUrl);
@@ -117,6 +124,17 @@ export default function PortfolioForm({
                     <p className="text-red-500 mt-2 text-sm">
                         {errors.service_url}
                     </p>
+                )}
+                {isEdit && (
+                    <label className="mt-3 flex items-center gap-2 text-gray-700">
+                        <input
+                            type="checkbox"
+                            checked={serviceClosed}
+                            onChange={(e) => setServiceClosed(e.target.checked)}
+                            className="rounded border-gray-400 text-blue-600 focus:ring-blue-500"
+                        />
+                        このサービスの公開は終了しました
+                    </label>
                 )}
             </div>
             {/* GitHub URL */}

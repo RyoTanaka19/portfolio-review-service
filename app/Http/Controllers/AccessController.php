@@ -4,41 +4,36 @@ namespace App\Http\Controllers;
 
 use App\Models\Portfolio;
 use App\Models\Access;
+use App\Services\SiteChecker;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 
 class AccessController extends Controller
 {
     /**
-     * ポートフォリオのサービスへのアクセスを記録し、外部リンクにリダイレクト
+     * 作品のサイトへ移る（開けないときは、お詫びの画面を出す）
      */
-    public function track($portfolioId)
+    public function track(Request $request, SiteChecker $site, $portfolioId)
     {
-        // ポートフォリオを取得（存在しなければ404）
         $portfolio = Portfolio::findOrFail($portfolioId);
 
-        $userId = Auth::id();          // ログイン中のユーザーID（未ログインは null）
-        $today  = now('Asia/Tokyo')->toDateString(); // 日本時間の今日（YYYY-MM-DD）
+        // 「それでもサイトを開く」を押したときは、確かめずに移る
+        if ($portfolio->service_closed || (! $request->boolean('open') && $site->isGone($portfolio->service_url))) {
+            return Inertia::render('Portfolios/ServiceUnavailable', [
+                'portfolio' => $portfolio->only(['id', 'title', 'service_closed']),
+                'isOwner' => $portfolio->user_id === Auth::id(),
+            ]);
+        }
 
-        // 1日1回だけアクセスを記録
+        // サイトへ移るときだけ、1人につき1日1回まで記録する（日本時間）
         Access::firstOrCreate([
             'portfolio_id' => $portfolio->id,
-            'user_id'      => $userId,
-            'accessed_at'  => $today,
+            'user_id' => Auth::id(),
+            'accessed_at' => now('Asia/Tokyo')->toDateString(),
         ]);
 
-        // サービスURLに遷移できない場合に備えて try-catch
-        try {
-            return redirect()->away($portfolio->service_url);
-        } catch (\Exception $e) {
-            // エラーをログに記録
-            Log::error("Service URLへの遷移失敗: " . $e->getMessage());
-
-            // ポートフォリオ一覧にリダイレクトしつつフラッシュメッセージを渡す
-            return redirect()->route('portfolios.index')
-                ->with('error', 'サービスに遷移できませんでした');
-        }
+        return redirect()->away($portfolio->service_url);
     }
 
     /**

@@ -1,5 +1,6 @@
 import React from "react";
 import { Head, usePage, Link } from "@inertiajs/react";
+import ServiceLink from "@/Components/ServiceLink";
 import AppLayout from "@/Layouts/AppLayout";
 
 export default function Show() {
@@ -114,16 +115,10 @@ export default function Show() {
                                             {p.title}
                                         </Link>
 
-                                        {p.service_url && (
-                                            <a
-                                                href={`/portfolio/${p.id}/visit`}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="text-blue-500 text-sm mb-3 hover:underline"
-                                            >
-                                                サイトを見る →
-                                            </a>
-                                        )}
+                                        <ServiceLink
+                                            portfolio={p}
+                                            className="mb-3"
+                                        />
 
                                         {p.tags?.length > 0 && (
                                             <div className="flex flex-wrap gap-2 mt-auto">

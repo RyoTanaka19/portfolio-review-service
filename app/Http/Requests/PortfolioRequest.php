@@ -50,6 +50,7 @@ class PortfolioRequest extends FormRequest
             'title' => 'required|string|max:255',
             'description' => 'required|string',
             'service_url' => 'required|url|max:255',
+            'service_closed' => 'sometimes|boolean',
             'repository_url' => 'nullable|url|max:255',
             'tags' => ['required', 'array', $this->onlyPortfolioTags(...)],
             'tags.*' => 'string',

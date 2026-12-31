@@ -10,6 +10,7 @@ class PortfolioHelper
             'title' => $portfolio->title,
             'description' => $portfolio->description,
             'service_url' => $portfolio->service_url,
+            'service_closed' => $portfolio->service_closed,
             'repository_url' => $portfolio->repository_url,
             'image_url' => $portfolio->image_url,
             'tags' => $portfolio->tags->pluck('name')->toArray(),

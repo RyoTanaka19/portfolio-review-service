@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Head, Link } from "@inertiajs/react";
+import ServiceLink from "@/Components/ServiceLink";
 import AppLayout from "@/Layouts/AppLayout";
 import BookmarkButton from "@/Components/Bookmark/BookmarkButton";
 import FlashMessage from "@/Components/FlashMessage/FlashMessage";
@@ -95,16 +96,10 @@ export default function Index({ portfolios: initialPortfolios = [], auth }) {
                                     )}
 
                                     {/* サイトリンク */}
-                                    {p.service_url && (
-                                        <a
-                                            href={`/portfolio/${p.id}/visit`}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="text-blue-500 text-sm block mt-2"
-                                        >
-                                            サイトを見る →
-                                        </a>
-                                    )}
+                                    <ServiceLink
+                                        portfolio={p}
+                                        className="block mt-2"
+                                    />
 
                                     {/* ブックマークボタン */}
                                     {auth?.user && (

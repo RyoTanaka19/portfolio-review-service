@@ -26,6 +26,11 @@ class Portfolio extends Model
         'service_url', 
         'repository_url',
         'image_url',
+        'service_closed',
+    ];
+
+    protected $casts = [
+        'service_closed' => 'boolean', // サービスの公開を終了したか
     ];
 
     /**

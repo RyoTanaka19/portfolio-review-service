@@ -122,6 +122,7 @@ class PortfolioController extends Controller
                 'title' => $portfolio->title,
                 'description' => $portfolio->description,
                 'service_url' => $portfolio->service_url,
+                'service_closed' => $portfolio->service_closed,
                 'repository_url' => $portfolio->repository_url,
                 'image_url' => $portfolio->image_url,
                 'tags' => $portfolio->tags->pluck('name')->toArray(),
@@ -140,13 +141,16 @@ class PortfolioController extends Controller
 
         // 取得できなかったとき、サービスURLが同じなら今の画像を残す
         $currentImage = $portfolio->service_url === $validated['service_url'] ? $portfolio->image_url : null;
+        $closed = (bool) ($validated['service_closed'] ?? $portfolio->service_closed);
 
         $portfolio->update([
             'title' => $validated['title'],
             'description' => $validated['description'],
             'service_url' => $validated['service_url'],
             'repository_url' => $validated['repository_url'] ?? null,
-            'image_url' => $ogImage->fetch($validated['service_url']) ?? $currentImage,
+            'service_closed' => $closed,
+            // 公開を終了したサイトには、画像を探しに行かない
+            'image_url' => ($closed ? null : $ogImage->fetch($validated['service_url'])) ?? $currentImage,
         ]);
         ReviewHelper::clearRankingCache();
 
