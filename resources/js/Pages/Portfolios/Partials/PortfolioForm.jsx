@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Inertia } from "@inertiajs/inertia";
+import { router } from "@inertiajs/react";
 import TagsInput from "@/Components/Tag/TagsInput";
 
 export default function PortfolioForm({
@@ -45,7 +45,7 @@ export default function PortfolioForm({
         formData.append("repository_url", repositoryUrl);
         tags.forEach((t, idx) => formData.append(`tags[${idx}]`, t.name));
 
-        Inertia.post(onSubmitRoute, formData, {
+        router.post(onSubmitRoute, formData, {
             onError: (err) => setErrors(err),
             preserveScroll: true,
             preserveState: true,

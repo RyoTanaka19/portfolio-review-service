@@ -1,5 +1,5 @@
 import React from "react";
-import { InertiaLink } from "@inertiajs/inertia-react";
+import { Link } from "@inertiajs/react";
 import ReviewIndex from "@/Pages/Portfolios/Partials/PortfolioReviews";
 import AppLayout from "@/Layouts/AppLayout";
 
@@ -11,12 +11,12 @@ export default function Show({ portfolio, auth, errors, flash }) {
                     <div className="w-full max-w-3xl bg-white rounded-lg shadow-md p-8">
                         {/* タイトル */}
                         <h1 className="text-3xl font-bold mb-6 text-center text-gray-800">
-                            <InertiaLink
+                            <Link
                                 href={`/portfolio/${portfolio.id}/accesses`}
                                 className="hover:underline text-blue-600"
                             >
                                 {portfolio.title}
-                            </InertiaLink>
+                            </Link>
                         </h1>
 
                         {/* OGP画像 */}
@@ -55,12 +55,12 @@ export default function Show({ portfolio, auth, errors, flash }) {
                                     作成者
                                 </h2>
                                 <p className="text-gray-600">
-                                    <InertiaLink
+                                    <Link
                                         href={`/profile/${portfolio.user_id}`}
                                         className="hover:underline text-blue-600"
                                     >
                                         {portfolio.user_name}
-                                    </InertiaLink>
+                                    </Link>
                                 </p>
                             </div>
                         )}
@@ -128,12 +128,12 @@ export default function Show({ portfolio, auth, errors, flash }) {
                             />
                         ) : (
                             <div className="text-center text-gray-600 mt-8">
-                                <InertiaLink
+                                <Link
                                     href={route("login")}
                                     className="text-blue-500 hover:underline"
                                 >
                                     レビューを投稿するにはログインしてください
-                                </InertiaLink>
+                                </Link>
                             </div>
                         )}
 
@@ -161,12 +161,12 @@ export default function Show({ portfolio, auth, errors, flash }) {
 
                         {/* 一覧に戻る */}
                         <div className="text-center mt-8">
-                            <InertiaLink
+                            <Link
                                 href="/portfolios"
                                 className="inline-block px-6 py-2 bg-purple-500 text-white rounded hover:bg-purple-600"
                             >
                                 一覧に戻る
-                            </InertiaLink>
+                            </Link>
                         </div>
                     </div>
                 </div>

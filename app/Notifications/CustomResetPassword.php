@@ -10,7 +10,7 @@ class CustomResetPassword extends Notification
 {
     use Queueable;
 
-    protected $token;
+    public $token;
 
     public function __construct($token)
     {
