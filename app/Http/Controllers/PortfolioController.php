@@ -10,6 +10,7 @@ use App\Helpers\PortfolioHelper;
 use App\Http\Requests\PortfolioRequest;
 use App\Helpers\ReviewHelper;
 use App\Services\OgImageFetcher;
+use App\Services\ReviewSummaryDailyLimit;
 
 class PortfolioController extends Controller
 {
@@ -94,12 +95,15 @@ class PortfolioController extends Controller
     }
 
     // 投稿詳細の表示
-    public function show(Portfolio $portfolio)
+    public function show(Portfolio $portfolio, ReviewSummaryDailyLimit $dailyLimit)
     {
         $portfolio->load(['reviews.user', 'tags', 'user']);
+        $isOwner = auth()->check() && auth()->id() === $portfolio->user_id;
 
         return Inertia::render('Portfolios/Show', [
             'portfolio' => PortfolioHelper::mapPortfolio($portfolio, auth()->id()),
+            // AI のまとめは、投稿者だけが見られる
+            'reviewSummary' => $isOwner ? $portfolio->reviewSummaryForOwner($dailyLimit->message(auth()->id(), $portfolio->id)) : null,
         ]);
     }
 

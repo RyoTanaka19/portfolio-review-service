@@ -38,9 +38,9 @@ export default function ReviewChart({ reviews }) {
                     ].filter((v) => v !== null && v !== undefined);
                     return arr.length
                         ? arr.reduce((sum, v) => sum + v, 0) / arr.length
-                        : 0;
+                        : null;
                 }
-                return r[key] ?? 0;
+                return r[key]; // 評価しなかった項目は、0点にせず除く
             })
             .filter((v) => v !== null && v !== undefined);
         return vals?.length

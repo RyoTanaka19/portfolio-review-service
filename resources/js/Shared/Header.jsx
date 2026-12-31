@@ -96,12 +96,6 @@ export default function Header() {
                                 投稿一覧
                             </Link>
                             <Link
-                                href="/advices/create"
-                                className="px-3 py-1 bg-green-500 text-white rounded hover:bg-green-600 text-sm"
-                            >
-                                AI相談
-                            </Link>
-                            <Link
                                 href="/review/rankings/total"
                                 className="px-3 py-1 bg-orange-500 text-white rounded hover:bg-orange-600 text-sm"
                             >
@@ -213,13 +207,6 @@ export default function Header() {
                                     onClick={() => setMobileMenuOpen(false)}
                                 >
                                     投稿一覧
-                                </Link>
-                                <Link
-                                    href="/advices/create"
-                                    className="px-3 py-1 bg-green-500 text-white rounded hover:bg-green-600 text-sm"
-                                    onClick={() => setMobileMenuOpen(false)}
-                                >
-                                    AI相談
                                 </Link>
                                 <Link
                                     href="/review/rankings/total"

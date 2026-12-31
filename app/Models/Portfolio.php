@@ -10,6 +10,14 @@ class Portfolio extends Model
 {
     use HasFactory;
 
+    /** レビューで評価する4項目（reviews の列 => 画面での名前） */
+    public const REVIEW_ITEMS = [
+        'technical' => '技術力',
+        'usability' => '使いやすさ',
+        'design' => 'デザイン性',
+        'user_focus' => 'ユーザー目線',
+    ];
+
     // 画像パスやGitHub URLも保存できるようにfillableを修正
     protected $fillable = [
         'user_id', 
@@ -60,8 +68,61 @@ class Portfolio extends Model
     {
         return $this->belongsToMany(User::class, 'bookmarks');
     }
- public function accesses()
-{
-    return $this->hasMany(Access::class); // ← PortfolioAccess から Access に変更
-}
+    public function accesses()
+    {
+        return $this->hasMany(Access::class); // ← PortfolioAccess から Access に変更
+    }
+
+    /**
+     * AI が作った、レビューの分析結果
+     */
+    public function reviewSummary()
+    {
+        return $this->hasOne(ReviewSummary::class);
+    }
+
+    /**
+     * 項目ごとの平均点と、評価した人数（評価しなかった人は、0点にせず除く）
+     *
+     * @return array<string, array{average: float|null, count: int}>
+     */
+    public function reviewScores(): array
+    {
+        return array_map(function ($key) {
+            $scores = $this->reviews->pluck($key)->filter(fn ($score) => $score !== null);
+
+            return [
+                'average' => $scores->isEmpty() ? null : round($scores->avg(), 1),
+                'count' => $scores->count(),
+            ];
+        }, array_combine(array_keys(self::REVIEW_ITEMS), array_keys(self::REVIEW_ITEMS)));
+    }
+
+    /**
+     * レビューの点数とコメントから作る値。前と同じなら、レビューは変わっていない
+     */
+    public function reviewsHash(): string
+    {
+        return hash('sha256', $this->reviews->sortBy('id')->values()
+            ->map(fn ($review) => $review->only(['id', ...array_keys(self::REVIEW_ITEMS), 'comment']))->toJson());
+    }
+
+    /**
+     * 投稿者の画面に出す、レビューの分析結果
+     */
+    public function reviewSummaryForOwner(?string $limitMessage): array
+    {
+        $summary = $this->reviewSummary;
+
+        return [
+            'summary' => $summary ? [
+                ...$summary->content,
+                'scores' => $summary->scores,
+                'review_count' => $summary->review_count,
+            ] : null,
+            // まとめたあとに、レビューが増えたり変わったりしたか
+            'outdated' => $summary !== null && $summary->reviews_hash !== $this->reviewsHash(),
+            'limit_message' => $limitMessage, // 今日はもう分析できないときの理由
+        ];
+    }
 }

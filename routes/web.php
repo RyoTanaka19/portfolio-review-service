@@ -4,7 +4,7 @@ use App\Http\Controllers\{
     ProfileController,
     PortfolioController,
     ReviewController,
-    AdviceController,
+    ReviewSummaryController,
     Auth\SocialLoginController,
     TagController,
     NotificationController,
@@ -129,12 +129,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::put('/portfolio/{portfolio}/reviews/{review}', [ReviewController::class, 'update']);
     Route::post('/reviews/{review}/check', [ReviewController::class, 'checkReview'])->name('reviews.check');
 
-    // AIアドバイス
-    Route::get('/advices', [AdviceController::class, 'index'])->name('advices.index');
-    Route::get('/advices/create', [AdviceController::class, 'create'])->name('advices.create');
+    // AIレビュー分析
     // 失敗は1日の回数に数えないため、続けて何度も送られないように1分10回までにする
-    Route::post('/advices', [AdviceController::class, 'store'])->middleware('throttle:10,1')->name('api.advices.store');
-    Route::delete('/advices/{id}', [AdviceController::class, 'destroy'])->where('id', '[0-9]{1,18}')->name('api.advices.destroy');
+    Route::post('/portfolio/{portfolio}/review-summary', [ReviewSummaryController::class, 'store'])
+        ->middleware('throttle:10,1')->name('review-summary.store');
 
     // プロフィール
     Route::get('/profile/{user}', [ProfileController::class, 'show'])->name('profile.show');

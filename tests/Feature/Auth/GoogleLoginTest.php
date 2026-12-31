@@ -41,7 +41,7 @@ class GoogleLoginTest extends TestCase
         $this->loginWithGoogle('g1', 'new@example.com');
 
         $this->assertAuthenticated();
-        foreach (['/portfolios/create', '/profile', '/advices/create', '/bookmarks'] as $page) {
+        foreach (['/portfolios/create', '/profile', '/bookmarks'] as $page) {
             $this->get($page)->assertOk();
         }
     }

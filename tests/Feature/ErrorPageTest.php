@@ -30,7 +30,7 @@ class ErrorPageTest extends TestCase
             foreach (["/portfolio/{$number}", "/portfolio/{$number}/visit", "/portfolio/{$number}/accesses", "/portfolios/{$number}/edit", "/profile/{$number}"] as $url) {
                 $this->get($url)->assertNotFound();
             }
-            $this->delete("/advices/{$number}")->assertNotFound();
+            $this->post("/portfolio/{$number}/review-summary")->assertNotFound();
             $this->post("/reviews/{$number}/check")->assertNotFound();
             $this->post("/portfolios/{$number}/bookmark")->assertNotFound();
         }

@@ -73,6 +73,34 @@ test("レビューを書いて、作者が確認済みにできる", async ({ pa
     await expect(page.getByText("作成者が確認済み")).toBeVisible();
 });
 
+test("AIレビュー分析は、投稿者にだけ見える", async ({ page, browser }) => {
+    const title = { name: "AIレビュー分析" };
+
+    await login(page, "owner");
+    await page.goto("/portfolio/2");
+    await expect(page.getByRole("heading", title)).toBeVisible();
+    await expect(page.getByText("見本の強みです。")).toBeVisible();
+    await expect(page.getByText("技術力 4.0 / 5")).toBeVisible();
+    await expect(page.getByText("見本のアドバイス")).toBeVisible();
+
+    // テストでは AI のキーがないため失敗する。前の結果は残り、もう一度試せる
+    await page.getByRole("button", { name: "もう一度分析する" }).click();
+    await expect(page.getByRole("alert")).toContainText("うまく分析できませんでした");
+    await expect(page.getByText("見本の強みです。")).toBeVisible();
+    await expect(page.getByText("分析は、1つの作品につき1日1回です")).toBeVisible();
+
+    // レビューがない作品では、ボタンを出さない
+    await page.goto("/portfolio/13");
+    await expect(page.getByText("レビューが届くと使えるようになります。")).toBeVisible();
+    await expect(page.getByRole("button", { name: "強みと改善点を見る" })).toHaveCount(0);
+
+    const other = await (await browser.newContext()).newPage();
+    await login(other, "reviewer");
+    await other.goto("/portfolio/2");
+    await expect(other.getByRole("heading", { name: "レビュー", exact: true })).toBeVisible();
+    await expect(other.getByRole("heading", title)).toHaveCount(0);
+});
+
 test("ログインは入力がそろうと押せ、新規登録と再設定の画面へも進める", async ({ page }) => {
     await page.goto("/login");
     const form = page.locator(".auth-card");
