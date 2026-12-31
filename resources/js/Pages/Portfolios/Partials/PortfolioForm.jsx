@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { router } from "@inertiajs/react";
+import ImageInput from "@/Components/ImageInput";
 import TagsInput from "@/Components/Tag/TagsInput";
 
 export default function PortfolioForm({
@@ -23,7 +24,12 @@ export default function PortfolioForm({
     const [tags, setTags] = useState(
         (initialData.tags || []).map((name) => ({ name }))
     );
+    const [image, setImage] = useState(null); // 新しく選んだ画像
+    const [savedImageUrl, setSavedImageUrl] = useState(
+        initialData.uploaded_image_url || null
+    );
     const [errors, setErrors] = useState({});
+    const [sending, setSending] = useState(false);
 
     const handleSubmit = (e) => {
         e.preventDefault();
@@ -45,14 +51,21 @@ export default function PortfolioForm({
         if (isEdit) {
             formData.append("_method", "put");
             formData.append("service_closed", serviceClosed ? "1" : "0");
+            // 前に入れた画像を「×」で外したとき
+            if (initialData.uploaded_image_url && !savedImageUrl) {
+                formData.append("remove_image", "1");
+            }
         }
         formData.append("title", title);
         formData.append("description", description);
         formData.append("service_url", serviceUrl);
         formData.append("repository_url", repositoryUrl);
+        if (image) formData.append("image", image);
         tags.forEach((t, idx) => formData.append(`tags[${idx}]`, t.name));
 
         router.post(onSubmitRoute, formData, {
+            onStart: () => setSending(true),
+            onFinish: () => setSending(false),
             onError: (err) => setErrors(err),
             preserveScroll: true,
             preserveState: true,
@@ -150,6 +163,20 @@ export default function PortfolioForm({
                     className="w-full border-2 px-4 py-3 rounded-lg shadow-sm border-gray-300"
                 />
             </div>
+            {/* 画像 */}
+            <div className="mb-6">
+                <ImageInput
+                    label="作品の画像（任意）"
+                    file={image}
+                    savedUrl={savedImageUrl}
+                    onChange={(file) => {
+                        setImage(file);
+                        setSavedImageUrl(null);
+                        setErrors((prev) => ({ ...prev, image: undefined }));
+                    }}
+                    error={errors.image}
+                />
+            </div>
             {/* タグ */}{" "}
             <div className="mb-6">
                 {" "}
@@ -164,7 +191,8 @@ export default function PortfolioForm({
             </div>
             <button
                 type="submit"
-                className="w-full px-6 py-3 bg-blue-500 text-white rounded-lg shadow-md hover:bg-blue-600 focus:outline-none"
+                disabled={sending}
+                className="disabled:opacity-50 w-full px-6 py-3 bg-blue-500 text-white rounded-lg shadow-md hover:bg-blue-600 focus:outline-none"
             >
                 {buttonText}
             </button>

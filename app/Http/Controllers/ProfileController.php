@@ -140,14 +140,13 @@ class ProfileController extends Controller
         $user = $request->user();
         Auth::logout();
 
-        // S3上の画像削除
-        if ($user->profile_image) {
-            Storage::disk('s3')->delete($user->profile_image);
-        }
+        // 保存先にある画像（プロフィールと、投稿した作品）
+        $images = $user->portfolios()->pluck('image_path')->push($user->profile_image)->filter()->values()->all();
 
         // お知らせは利用者と一緒には消えないため、先に消す
         $user->notifications()->delete();
         $user->delete();
+        Storage::disk('s3')->delete($images);
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();

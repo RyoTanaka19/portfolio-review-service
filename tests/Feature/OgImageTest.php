@@ -64,7 +64,7 @@ class OgImageTest extends TestCase
         $portfolio->reviews()->create(['user_id' => User::factory()->create()->id, 'rating' => 4]);
         $portfolio->bookmarks()->create(['user_id' => $user->id]);
 
-        foreach (['/portfolios', '/portfolios/search?tag=PHP', "/portfolio/{$portfolio->id}", "/portfolios/{$portfolio->id}/edit",
+        foreach (['/portfolios', '/portfolios/search?tag=PHP', "/portfolio/{$portfolio->id}",
             '/bookmarks', "/profile/{$user->id}", '/review/rankings/total'] as $page) {
             $this->get($page)->assertOk()->assertSee('og.png');
         }

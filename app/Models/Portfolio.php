@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Access;
+use Illuminate\Support\Facades\Storage;
 
 class Portfolio extends Model
 {
@@ -25,13 +27,32 @@ class Portfolio extends Model
         'description', 
         'service_url', 
         'repository_url',
-        'image_url',
+        'image_url', // サイトから取得した OGP 画像
+        'image_path', // 投稿者が選んだ画像の保存場所
         'service_closed',
     ];
+
+    protected $hidden = ['image_path'];
 
     protected $casts = [
         'service_closed' => 'boolean', // サービスの公開を終了したか
     ];
+
+    /**
+     * 画面に出す画像（投稿者が選んだ画像を優先し、なければ OGP 画像）
+     */
+    protected function imageUrl(): Attribute
+    {
+        return Attribute::get(fn (?string $ogImage) => $this->uploadedImageUrl() ?? $ogImage);
+    }
+
+    /**
+     * 投稿者が選んだ画像の URL（選んでいなければ null）
+     */
+    public function uploadedImageUrl(): ?string
+    {
+        return $this->image_path ? Storage::disk('s3')->url($this->image_path) : null;
+    }
 
     /**
      * 投稿者 (1 Portfolio belongs to 1 User)
