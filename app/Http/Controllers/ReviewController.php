@@ -11,6 +11,7 @@ use App\Notifications\ReviewChecked;
 use Inertia\Inertia;
 use App\Helpers\ReviewHelper;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Validation\ValidationException;
 
 class ReviewController extends Controller
 {
@@ -32,49 +33,14 @@ class ReviewController extends Controller
             return $this->alreadyReviewed();
         }
 
+        $values = $this->reviewValues($request);
+
         try {
-            // バリデーション
-            $validated = $request->validate([
-                'comment' => 'nullable|string|max:1000',
-                'technical' => 'nullable|integer|between:1,5',
-                'usability' => 'nullable|integer|between:1,5',
-                'design' => 'nullable|integer|between:1,5',
-                'user_focus' => 'nullable|integer|between:1,5',
-            ]);
-
-            // 評価項目が全て空でないかを確認
-            if (
-                is_null($validated['technical']) &&
-                is_null($validated['usability']) &&
-                is_null($validated['design']) &&
-                is_null($validated['user_focus'])
-            ) {
-                return response()->json([
-                    'success' => false,
-                    'errors' => ['general' => 'いずれかの評価を入力してください'],
-                ], 422);
-            }
-
-            // 評価項目の平均値を計算
-            $ratings = array_filter([
-                $validated['technical'],
-                $validated['usability'],
-                $validated['design'],
-                $validated['user_focus']
-            ], fn($v) => !is_null($v));
-
-            $rating = count($ratings) ? round(array_sum($ratings) / count($ratings), 1) : null;
-
             // レビューを保存
             $review = Review::create([
                 'user_id' => $request->user()->id,
                 'portfolio_id' => $portfolio->id,
-                'rating' => $rating,
-                'comment' => $validated['comment'] ?? null,
-                'technical' => $validated['technical'],
-                'usability' => $validated['usability'],
-                'design' => $validated['design'],
-                'user_focus' => $validated['user_focus'],
+                ...$values,
             ]);
 
             // コメントがある場合、作品の投稿者に通知
@@ -94,15 +60,40 @@ class ReviewController extends Controller
             // ほぼ同時に2回送られたとき（データベースの決まりで2件目が止まる）
             return $this->alreadyReviewed();
         } catch (\Throwable $e) {
-            // エラー処理
-            \Log::error('Review作成失敗: ' . $e->getMessage());
+            report($e); // 詳しい内容は記録にだけ残す
 
             return response()->json([
                 'success' => false,
                 'message' => 'レビュー作成に失敗しました。',
-                'error' => $e->getMessage()
             ], 500);
         }
+    }
+
+    /**
+     * 入力を確かめて、保存する値（総合評価は4項目の平均）にする
+     * 間違いがあるときは、理由を422で返す
+     */
+    private function reviewValues(Request $request): array
+    {
+        $items = ['technical', 'usability', 'design', 'user_focus'];
+
+        $validated = $request->validate([
+            'comment' => 'nullable|string|max:1000',
+            ...array_fill_keys($items, 'nullable|integer|between:1,5'),
+        ]);
+
+        $scores = array_map(fn ($item) => $validated[$item] ?? null, array_combine($items, $items));
+        $rated = array_filter($scores, fn ($score) => $score !== null);
+
+        if ($rated === []) {
+            throw ValidationException::withMessages(['general' => 'いずれかの評価を入力してください']);
+        }
+
+        return [
+            'comment' => $validated['comment'] ?? null,
+            'rating' => round(array_sum($rated) / count($rated), 1),
+            ...$scores,
+        ];
     }
 
     /**
@@ -155,13 +146,11 @@ class ReviewController extends Controller
                 'review_id' => $review->id
             ]);
         } catch (\Throwable $e) {
-            // エラー処理
-            \Log::error('レビュー削除失敗: ' . $e->getMessage());
+            report($e); // 詳しい内容は記録にだけ残す
 
             return response()->json([
                 'success' => false,
                 'message' => 'レビュー削除に失敗しました',
-                'error' => $e->getMessage()
             ], 500);
         }
     }
@@ -184,50 +173,13 @@ class ReviewController extends Controller
             ], 403);
         }
 
+        $values = $this->reviewValues($request);
+
         try {
-            // バリデーション
-            $validated = $request->validate([
-                'comment' => 'nullable|string|max:1000',
-                'technical' => 'nullable|integer|between:1,5',
-                'usability' => 'nullable|integer|between:1,5',
-                'design' => 'nullable|integer|between:1,5',
-                'user_focus' => 'nullable|integer|between:1,5',
-            ]);
-
-            // 評価項目が全て空でないかを確認
-            if (
-                is_null($validated['technical']) &&
-                is_null($validated['usability']) &&
-                is_null($validated['design']) &&
-                is_null($validated['user_focus'])
-            ) {
-                return response()->json([
-                    'success' => false,
-                    'errors' => ['general' => 'いずれかの評価を入力してください'],
-                ], 422);
-            }
-
-            // 評価項目の平均値を計算
-            $ratings = array_filter([
-                $validated['technical'],
-                $validated['usability'],
-                $validated['design'],
-                $validated['user_focus']
-            ], fn($v) => !is_null($v));
-
-            $rating = round(array_sum($ratings) / count($ratings), 1);
-
             $oldComment = $review->comment;
 
             // レビューを更新
-            $review->update([
-                'comment' => $validated['comment'] ?? null,
-                'technical' => $validated['technical'],
-                'usability' => $validated['usability'],
-                'design' => $validated['design'],
-                'user_focus' => $validated['user_focus'],
-                'rating' => $rating,
-            ]);
+            $review->update($values);
 
             // コメントが変更された場合、作品の投稿者に通知
             if (!empty($review->comment)) {
@@ -243,13 +195,11 @@ class ReviewController extends Controller
                 'review' => $review->load('user')
             ]);
         } catch (\Throwable $e) {
-            // エラー処理
-            \Log::error('レビュー更新失敗: ' . $e->getMessage());
+            report($e); // 詳しい内容は記録にだけ残す
 
             return response()->json([
                 'success' => false,
                 'message' => 'レビュー更新に失敗しました',
-                'error' => $e->getMessage()
             ], 500);
         }
     }

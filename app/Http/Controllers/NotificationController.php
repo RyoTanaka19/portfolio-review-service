@@ -33,10 +33,9 @@ class NotificationController extends Controller
             return response()->json(['notifications' => $notifications]);
         } catch (\Exception $e) {
             // エラーが発生した場合、エラーメッセージを返す
-            return response()->json([
-                'error' => '通知の取得中にエラーが発生しました',
-                'message' => $e->getMessage()
-            ], 500);
+            report($e); // 詳しい内容は記録にだけ残す
+
+            return response()->json(['error' => '通知の取得中にエラーが発生しました'], 500);
         }
     }
 
@@ -56,10 +55,9 @@ class NotificationController extends Controller
             return response()->json(['error' => '通知が見つかりません'], 404);
         } catch (\Exception $e) {
             // 他のエラーが発生した場合
-            return response()->json([
-                'error' => '通知を既読にする際にエラーが発生しました',
-                'message' => $e->getMessage()
-            ], 500);
+            report($e);
+
+            return response()->json(['error' => '通知を既読にする際にエラーが発生しました'], 500);
         }
     }
 }

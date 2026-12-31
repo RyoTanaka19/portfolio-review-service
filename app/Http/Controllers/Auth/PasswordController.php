@@ -48,11 +48,12 @@ class PasswordController extends Controller
                 'errors' => $e->errors(),
             ], 422);
         } catch (\Throwable $e) {
+            report($e); // 詳しい内容は記録にだけ残す
+
             // その他のエラー
             return response()->json([
                 'success' => false,
                 'message' => 'パスワード更新中にエラーが発生しました',
-                'error' => $e->getMessage(),
             ], 500);
         }
     }

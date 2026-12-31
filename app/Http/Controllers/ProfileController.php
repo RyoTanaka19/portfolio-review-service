@@ -97,10 +97,11 @@ class ProfileController extends Controller
                 'message' => 'プロフィール情報を更新しました',
             ]);
         } catch (\Throwable $e) {
+            report($e); // 詳しい内容は記録にだけ残す
+
             return response()->json([
                 'success' => false,
                 'message' => 'プロフィールの更新中にエラーが発生しました',
-                'error' => $e->getMessage(),
             ], 500);
         }
     }

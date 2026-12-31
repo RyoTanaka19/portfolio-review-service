@@ -86,6 +86,34 @@ class ReviewTest extends TestCase
         $this->postJson($this->url(), $this->input(3))->assertOk();
     }
 
+    public function test_mistakes_are_explained(): void
+    {
+        $this->app->setLocale('ja');
+        $this->actingAs($this->reviewer);
+
+        $this->postJson($this->url(), ['comment' => str_repeat('あ', 1001), 'technical' => 9])
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.comment.0', 'コメント は 1000 文字以下で入力してください。')
+            ->assertJsonPath('errors.technical.0', '技術力 は 1 から 5 の間で入力してください。');
+        $this->postJson($this->url(), ['comment' => '点数なし'])
+            ->assertUnprocessable()->assertJsonPath('errors.general.0', 'いずれかの評価を入力してください');
+        $this->assertDatabaseCount('reviews', 0);
+
+        // 評価した項目だけを送っても、レビューできる
+        $id = $this->postJson($this->url(), ['technical' => 5])->assertOk()->json('review.id');
+        $this->putJson($this->url()."/{$id}", ['technical' => 9])->assertUnprocessable();
+        $this->assertDatabaseHas('reviews', ['id' => $id, 'technical' => 5, 'rating' => 5]);
+    }
+
+    public function test_internal_error_is_not_shown(): void
+    {
+        Review::creating(fn () => throw new \RuntimeException('内部の情報'));
+
+        $response = $this->actingAs($this->reviewer)->postJson($this->url(), $this->input())->assertServerError();
+
+        $this->assertSame(['success' => false, 'message' => 'レビュー作成に失敗しました。'], $response->json());
+    }
+
     public function test_database_rejects_second_review(): void
     {
         $data = ['user_id' => $this->reviewer->id, 'portfolio_id' => $this->portfolio->id, 'rating' => 5];

@@ -22,10 +22,11 @@ class TagController extends Controller
                 'tags' => $tags,
             ]);
         } catch (\Exception $e) {
+            report($e); // 詳しい内容は記録にだけ残す
+
             return response()->json([
                 'success' => false,
                 'message' => 'ポートフォリオタグの取得に失敗しました',
-                'error' => $e->getMessage(),
             ], 500);
         }
     }
