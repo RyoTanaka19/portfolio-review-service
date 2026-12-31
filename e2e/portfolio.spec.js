@@ -77,6 +77,14 @@ test("Enterキーで検索でき、クリアを押すと元の一覧に戻る", 
     await expect(page.getByText("1 / 2")).toBeVisible();
 });
 
+test("一覧のカードに評価と件数が出て、画像がなくても押すと詳細が開く", async ({ page }) => {
+    await page.goto("/portfolios");
+    await expect(page.getByText(/★.*\d\.\d \/ 5（1件）/).first()).toBeVisible();
+
+    await page.getByRole("link", { name: "画像はありません" }).first().click();
+    await expect(page).toHaveURL(/\/portfolio\/\d+$/);
+});
+
 test("ランキングにレビューの件数が出る", async ({ page }) => {
     await page.goto("/review/rankings/technical");
     await expect(page.getByText("見本の作品2")).toBeVisible();

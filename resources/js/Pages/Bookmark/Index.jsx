@@ -75,7 +75,7 @@ export default function Index({ portfolios: initialPortfolios = [], auth }) {
                                             />
                                         ) : (
                                             <span className="text-gray-500 text-sm text-center">
-                                                OGP画像なし
+                                                画像はありません
                                             </span>
                                         )}
                                     </div>

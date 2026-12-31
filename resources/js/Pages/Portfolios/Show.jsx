@@ -42,7 +42,7 @@ export default function Show({
                             ) : (
                                 <div className="w-full max-w-md h-48 flex items-center justify-center bg-gray-200 rounded">
                                     <span className="text-gray-500 text-base">
-                                        OGP画像なし
+                                        画像はありません
                                     </span>
                                 </div>
                             )}
