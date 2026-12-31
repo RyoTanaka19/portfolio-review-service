@@ -153,6 +153,22 @@ test("利用規約・プライバシーポリシー・お問い合わせを開�
     }
 });
 
+test("トップ画面から、規約を開いたり、ログアウトしたりできる", async ({ page }) => {
+    await page.goto("/");
+    for (const name of ["ポートフォリオ一覧", "ログイン", "新規登録"]) {
+        await expect(page.getByRole("link", { name })).toHaveCount(1); // ヘッダーにだけ出す
+    }
+    await page.getByRole("link", { name: "利用規約" }).click();
+    await expect(page).toHaveURL(/\/terms$/);
+
+    await login(page, "owner");
+    await page.goto("/");
+    await page.getByRole("button", { name: "見本作者" }).click();
+    await page.getByRole("button", { name: "ログアウト" }).click();
+    await expect(page.getByRole("link", { name: "ログイン" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "見本作者" })).toHaveCount(0);
+});
+
 test("プロフィール画像を選ぶと確認でき、保存できないときは理由が出る", async ({ page }) => {
     await login(page, "owner");
     await page.goto("/profile");
