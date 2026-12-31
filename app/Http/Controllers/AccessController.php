@@ -19,7 +19,7 @@ class AccessController extends Controller
         $portfolio = Portfolio::findOrFail($portfolioId);
 
         $userId = Auth::id();          // ログイン中のユーザーID（未ログインは null）
-        $today  = now()->toDateString(); // 今日の日付（YYYY-MM-DD）
+        $today  = now('Asia/Tokyo')->toDateString(); // 日本時間の今日（YYYY-MM-DD）
 
         // 1日1回だけアクセスを記録
         Access::firstOrCreate([

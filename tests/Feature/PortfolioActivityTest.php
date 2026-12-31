@@ -2,11 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Models\Access;
 use App\Models\Portfolio;
 use App\Models\Review;
 use App\Models\User;
 use App\Notifications\ReviewCreated;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 /**
@@ -125,5 +127,18 @@ class PortfolioActivityTest extends TestCase
         $this->get("/portfolio/{$portfolio->id}/accesses")->assertForbidden(); // 投稿者のほかは見られない
         $counts = $this->actingAs($this->owner)->get("/portfolio/{$portfolio->id}/accesses")->assertOk()->viewData('page')['props']['accessData'];
         $this->assertSame([2, 1], collect($counts)->pluck('count')->all());
+    }
+
+    public function test_access_date_changes_at_midnight_in_japan(): void
+    {
+        $portfolio = $this->portfolio();
+        $this->actingAs($this->visitor);
+
+        foreach (['2027-01-01 23:59', '2027-01-02 00:01', '2027-01-02 23:59'] as $time) {
+            $this->travelTo(Carbon::parse($time, 'Asia/Tokyo'));
+            $this->get("/portfolio/{$portfolio->id}/visit")->assertRedirect('https://example.com/');
+        }
+
+        $this->assertSame(['2027-01-01', '2027-01-02'], Access::orderBy('accessed_at')->pluck('accessed_at')->all());
     }
 }
