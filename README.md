@@ -107,6 +107,8 @@ OGP画像を取得するとき、利用者が入力したURLへサーバーか�
 
 GitHub Actionsで、本番と同じ種類のデータベース（PostgreSQL）を使って全テストを実行しています。他人の作品を編集・削除できないことなど、権限のテストも含みます。
 
+さらに、Playwrightでブラウザを自動で動かし、新規登録から投稿まで、検索、レビューなどの画面の操作も確かめています。
+
 ## 使用技術
 
 | 分類 | 技術 | 選んだ理由 |
@@ -118,7 +120,7 @@ GitHub Actionsで、本番と同じ種類のデータベース（PostgreSQL）�
 | 画像の保存 | Cloudflare R2 | S3と同じ方法で使え、無料の範囲が広いため |
 | ログイン | Laravel Breeze / Laravel Socialite（Google） | 安全な認証の仕組みを、自分で一から作らずに使えるため |
 | グラフ | Chart.js | レビューとアクセスの傾向を、見てわかる形にするため |
-| 開発環境・テスト | Docker / PHPUnit / GitHub Actions | どの環境でも同じように動かし、確かめられるようにするため |
+| 開発環境・テスト | Docker / PHPUnit / Playwright / GitHub Actions | どの環境でも同じように動かし、確かめられるようにするため |
 
 ## ER図
 

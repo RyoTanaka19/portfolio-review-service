@@ -121,7 +121,9 @@ export default function UpdateProfileInformation({
                 });
             } else {
                 setFlashMessage({
-                    message: "サーバーエラーが発生しました",
+                    message:
+                        error.response?.data?.message ||
+                        "サーバーエラーが発生しました",
                     type: "error",
                 });
             }

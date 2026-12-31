@@ -1,0 +1,106 @@
+import { expect, test } from "@playwright/test";
+
+const PNG = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+    "base64",
+);
+
+async function login(page, name) {
+    await page.goto("/login");
+    await page.locator("input[type=email]").fill(`${name}@example.com`);
+    await page.locator("input[type=password]").fill("password");
+    await page.getByRole("button", { name: "ログイン", exact: true }).click();
+    await expect(page).toHaveURL(/\/portfolios$/);
+}
+
+test("検索したあとにページを移っても、絞り込みと件数が変わらない", async ({ page }) => {
+    await page.goto("/portfolios");
+    await expect(page.getByText("13 件の検索結果")).toBeVisible();
+
+    await page.locator("select").selectOption("PHP");
+    await page.getByRole("button", { name: "検索", exact: true }).click();
+    await expect(page.getByText("11 件の検索結果")).toBeVisible();
+
+    await page.getByRole("button", { name: "次へ" }).click();
+    await expect(page.getByText("2 / 2")).toBeVisible();
+    await expect(page.getByText("11 件の検索結果")).toBeVisible();
+    await expect(page.locator("span", { hasText: /^Ruby$/ })).toHaveCount(0);
+});
+
+test("ユーザー名の候補を選んで検索できる", async ({ page }) => {
+    await page.goto("/portfolios");
+    const input = page.getByPlaceholder("例: Tanaka");
+    await input.pressSequentially("見本作");
+    await page.getByRole("listitem").filter({ hasText: "見本作者" }).click();
+    await expect(input).toHaveValue("見本作者");
+
+    await page.getByRole("button", { name: "検索", exact: true }).click();
+    await expect(page).toHaveURL(/user_name=/);
+    await expect(page.getByText("13 件の検索結果")).toBeVisible();
+});
+
+test("ランキングにレビューの件数が出る", async ({ page }) => {
+    await page.goto("/review/rankings/technical");
+    await expect(page.getByText("見本の作品2")).toBeVisible();
+    await expect(page.getByText("1 件のレビュー")).toBeVisible();
+});
+
+test("レビューを書いて、作者が確認済みにできる", async ({ page, browser }) => {
+    await login(page, "reviewer");
+    await page.goto("/portfolio/1");
+    await expect(page.getByRole("link", { name: "見本の作品1" })).toHaveCount(0); // アクセス分析は作者だけ
+
+    // 長すぎるコメントは、理由が出る
+    await page.locator("form textarea").fill("あ".repeat(1001));
+    await page.locator("form select").first().selectOption("5");
+    await page.getByRole("button", { name: "レビュー", exact: true }).click();
+    await expect(page.getByText("1000 文字以下で入力してください")).toBeVisible();
+
+    await page.locator("form textarea").fill("使いやすいです");
+    await page.getByRole("button", { name: "レビュー", exact: true }).click();
+    await expect(page.getByText("レビュー済みです")).toBeVisible();
+
+    const ownerPage = await (await browser.newContext()).newPage();
+    await login(ownerPage, "owner");
+    await ownerPage.goto("/portfolio/1");
+    await expect(ownerPage.getByText("自分の作品にはレビューできません")).toBeVisible();
+    const saved = ownerPage.waitForResponse((r) => r.url().endsWith("/check"));
+    await ownerPage.getByLabel("確認済みにする").click();
+    expect((await saved).ok()).toBe(true);
+    await expect(ownerPage.getByLabel("確認済みにする")).toBeChecked();
+
+    await page.reload();
+    await expect(page.getByText("作成者が確認済み")).toBeVisible();
+});
+
+test("新規登録して、作品を投稿できる", async ({ page }) => {
+    await page.goto("/register");
+    await page.locator("#name").fill("新しい人");
+    await page.locator("#email").fill("new@example.com");
+    await page.locator("#password").fill("password123");
+    await page.locator("#password_confirmation").fill("password123");
+    await page.getByRole("button", { name: "登録", exact: true }).click();
+    await expect(page).not.toHaveURL(/register/);
+
+    await page.goto("/portfolios/create");
+    await page.getByPlaceholder("作品のタイトル名").fill("わたしの作品");
+    await page.getByPlaceholder("このサービスの具体的な説明").fill("はじめての作品です");
+    await page.getByPlaceholder("デプロイしているサービスのURL").fill("http://127.0.0.1:1/"); // 外のサイトにはつながない
+    await page.getByPlaceholder("タグを選択").click();
+    await page.getByRole("button", { name: "Laravel", exact: true }).click();
+    await page.getByRole("button", { name: "投稿", exact: true }).click();
+
+    await expect(page.getByText("ポートフォリオを作成しました")).toBeVisible();
+    await expect(page.getByText("14 件の検索結果")).toBeVisible();
+});
+
+test("プロフィール画像を選ぶと確認でき、保存できないときは理由が出る", async ({ page }) => {
+    await login(page, "owner");
+    await page.goto("/profile");
+    await page.locator("input[type=file]").setInputFiles({ name: "me.png", mimeType: "image/png", buffer: PNG });
+    await expect(page.locator("form img").first()).toHaveAttribute("src", /^(blob|data):/);
+
+    // このテストでは、画像の保存先につながらない
+    await page.getByRole("button", { name: "保存", exact: true }).first().click();
+    await expect(page.getByText("画像を保存できませんでした")).toBeVisible({ timeout: 15_000 });
+});

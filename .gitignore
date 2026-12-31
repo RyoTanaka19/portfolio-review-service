@@ -18,6 +18,10 @@
 # Node.js dependencies
 /node_modules
 
+# 画面のテストの結果
+/test-results
+/playwright-report
+
 # Public assets
 /public/build
 /public/hot
