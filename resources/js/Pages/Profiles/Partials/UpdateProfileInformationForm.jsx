@@ -91,6 +91,7 @@ export default function UpdateProfileInformation({
                     email: updatedUser.email,
                     tags: updatedUser.tags.map((tag) => tag.id),
                     profile_image: null,
+                    git_url: updatedUser.git_url || "",
                 });
 
                 window.dispatchEvent(

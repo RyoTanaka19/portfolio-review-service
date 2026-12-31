@@ -23,6 +23,7 @@ class ProfileController extends Controller
     {
         $user = $request->user();
         $user->load('tags'); // タグをロード
+        $user->makeVisible('email'); // 本人の編集画面なので、メールアドレスを出す
         $allTags = Tag::where('type', 'user')->get();
         $profileImageUrl = $user->profile_image ? Storage::disk('s3')->url($user->profile_image) : null;
 
@@ -40,6 +41,11 @@ class ProfileController extends Controller
     {
         $authUserId = auth()->id();
         $user->load('tags');
+
+        // メールアドレスは、本人が見ているときだけ出す
+        if ($user->id === $authUserId) {
+            $user->makeVisible('email');
+        }
 
         $portfolios = $user->portfolios()->with('reviews', 'tags')->get()->map(function ($p) {
             $p->image_url = $p->service_url ? PortfolioHelper::getOgImage($p->service_url) : null;
@@ -83,6 +89,7 @@ class ProfileController extends Controller
             $user->tags()->sync($request->input('tags', []));
             $user->save();
             $user->load('tags');
+            $user->makeVisible('email'); // 保存後も編集画面にメールアドレスを出すため
 
             // 画像URLは null でも安全に返す
             $profileImageUrl = $user->profile_image ? Storage::disk('s3')->url($user->profile_image) : null;
