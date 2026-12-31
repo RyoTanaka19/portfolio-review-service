@@ -15,6 +15,8 @@ return [
         'numeric' => ':attribute は :min から :max の間で入力してください。',
     ],
     'confirmed' => ':attribute が確認用と一致しません。',
+    'email' => ':attribute の形式が正しくありません。',
+    'not_regex' => ':attribute に使えない文字が含まれています。',
     'unique' => ':attribute は既に登録されています。',
 
     // フィールド名 → 表示名（平坦な配列）

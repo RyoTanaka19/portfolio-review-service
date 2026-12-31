@@ -9,6 +9,7 @@ use App\Http\Controllers\{
     TagController,
     NotificationController,
     StaticPagesController,
+    ContactController,
     BookmarkController,
     AutocompleteController,
     AccessController
@@ -45,7 +46,8 @@ Route::get('/autocomplete/users', [AutocompleteController::class, 'user']);
 */
 Route::get('/terms', [StaticPagesController::class, 'terms'])->name('terms');
 Route::get('/privacy', [StaticPagesController::class, 'privacy'])->name('privacy');
-Route::get('/contact', [StaticPagesController::class, 'form'])->name('contact');
+Route::get('/contact', [ContactController::class, 'create'])->name('contact');
+Route::post('/contact', [ContactController::class, 'store'])->name('contact.store');
 
 /*
 |--------------------------------------------------------------------------
