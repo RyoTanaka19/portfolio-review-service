@@ -723,7 +723,9 @@ test("トップ画面から、規約を開いたり、ログアウトしたり�
     await page.goto("/");
     await expect(page.getByRole("link", { name: /投稿した作品/ })).toHaveAttribute("href", /\/profile\/\d+$/);
     await expect(page.getByRole("link", { name: /未読のお知らせ/ })).toHaveAttribute("href", "/notifications");
-    await expect(page.getByRole("heading", { name: "レビューを待っている作品" })).toHaveCount(0); // 自分の作品しかないときは、出さない
+    // 自分の作品は、レビューを待っている作品に出さない（ほかの人の作品があるかは、前のテストで変わる）
+    await expect(page.getByRole("region", { name: "レビューを待っている作品" }).getByText("見本作者", { exact: true })).toHaveCount(0);
+    await expect(page.getByRole("region", { name: "新しい作品" }).getByText("見本作者", { exact: true }).first()).toBeVisible();
     await expect(page.getByRole("link", { name: "ポートフォリオ投稿" })).toHaveCount(0); // ヘッダーにあるので、出さない
     await expect(page.getByRole("link", { name: "最初の作品を投稿する" })).toHaveCount(0); // まだ投稿していない人にだけ出す
     await page.getByRole("link", { name: "すべての作品を見る" }).click();
