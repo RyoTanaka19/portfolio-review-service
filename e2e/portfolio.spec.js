@@ -85,6 +85,26 @@ test("一覧のカードに評価と件数が出て、画像がなくても押�
     await expect(page).toHaveURL(/\/portfolio\/\d+$/);
 });
 
+test("開けないサイトではお詫びの画面が出て、公開終了の印を付けるとリンクが消える", async ({ page }) => {
+    await login(page, "owner");
+    await page.goto("/portfolio/12/visit");
+    await expect(page.getByRole("heading", { name: "このサービスを開けませんでした" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "それでもサイトを開く" })).toBeVisible();
+
+    await page.getByRole("link", { name: "編集画面" }).click();
+    await page.getByLabel("このサービスの公開は終了しました").check();
+    await page.getByRole("button", { name: "更新", exact: true }).click();
+    await expect(page.getByText("ポートフォリオを更新しました")).toBeVisible();
+
+    await page.goto("/portfolio/12");
+    await expect(page.getByText("公開は終了しました")).toBeVisible();
+    await expect(page.locator('a[href$="/visit"]')).toHaveCount(0);
+
+    await page.goto("/portfolio/12/visit");
+    await expect(page.getByRole("heading", { name: "このサービスは公開を終了しました" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "それでもサイトを開く" })).toHaveCount(0);
+});
+
 test("ランキングにレビューの件数が出る", async ({ page }) => {
     await page.goto("/review/rankings/technical");
     await expect(page.getByText("見本の作品2")).toBeVisible();

@@ -49,6 +49,7 @@ class ReviewHelper
             'title' => $p->title,  // タイトル
             'description' => $p->description,  // 説明
             'service_url' => $p->service_url,  // サービスのURL
+            'service_closed' => $p->service_closed,  // 公開を終了したか
             'repository_url' => $p->repository_url,  // GitHubのURL
             'user_id' => $p->user->id ?? null,
             'user_name' => $p->user->name ?? '未設定',  // ユーザー名（未設定の場合は '未設定' と表示）

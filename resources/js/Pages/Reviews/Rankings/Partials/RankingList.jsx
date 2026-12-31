@@ -1,5 +1,6 @@
 import React from "react";
 import { Head, Link } from "@inertiajs/react";
+import ServiceLink from "@/Components/ServiceLink";
 import RankingHeader from "@/Pages/Reviews/Rankings/Partials/RankingHeader";
 
 export default function RankingList({
@@ -101,16 +102,11 @@ export default function RankingList({
                                     </div>
                                 )}
 
-                                {p.service_url && (
-                                    <a
-                                        href={`/portfolio/${p.id}/visit`}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className={`inline-block mt-4 text-sm font-medium ${colors.link}`}
-                                    >
-                                        サイトを見る →
-                                    </a>
-                                )}
+                                <ServiceLink
+                                    portfolio={p}
+                                    className="inline-block mt-4"
+                                    linkClassName={`text-sm font-medium ${colors.link}`}
+                                />
                             </li>
                         ))}
                     </ol>

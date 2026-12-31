@@ -95,6 +95,7 @@ class BookmarkController extends Controller
                     'title' => $p->title,  // ポートフォリオタイトル
                     'description' => $p->description,  // ポートフォリオ説明
                     'service_url' => $p->service_url,  // サービスURL
+                    'service_closed' => $p->service_closed,  // 公開を終了したか
                     'user_id' => $p->user_id,  // ポートフォリオのユーザーID
                     'user_name' => $p->user->name ?? '未設定',  // ユーザー名（未設定の場合は「未設定」）
                     'image_url' => $p->image_url,  // 保存してあるOGP画像
