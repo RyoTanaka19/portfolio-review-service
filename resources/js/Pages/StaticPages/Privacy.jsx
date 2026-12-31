@@ -1,174 +1,135 @@
-// resources/js/Pages/Privacy.jsx
-import React from "react";
-import { Head, Link } from "@inertiajs/react";
-import AppLayout from "@/Layouts/AppLayout";
+import { Link } from "@inertiajs/react";
+import { LegalList, LegalPage, LegalSection } from "@/Components/LegalPage";
+
+const linkClass = "text-blue-600 underline hover:text-blue-800";
 
 export default function Privacy() {
     return (
-        <AppLayout>
-            <Head title="プライバシーポリシー" />
-            <div className="max-w-screen-lg mx-auto px-4">
-                <div className="bg-white rounded-2xl shadow-lg p-8 md:p-12 my-10 leading-relaxed">
-                    <h1 className="text-3xl md:text-4xl font-bold text-center mb-12">
-                        プライバシーポリシー
-                    </h1>
+        <LegalPage
+            title="プライバシーポリシー"
+            dates={["2025年9月28日 制定", "2027年1月1日 改定"]}
+        >
+            <p>
+                このプライバシーポリシー（以下「本ポリシー」）は、ポートフォリオレビューサービス（以下「本サービス」）での、利用者の情報の扱いを定めるものです。本サービスは、個人（以下「運営者」）が運営しています。
+            </p>
 
-                    <p className="text-base md:text-lg mb-10">
-                        ポートフォリオレビューサービス（以下、「当社」といいます。）は、本ウェブサイト上で提供するサービス
-                        （以下,「本サービス」といいます。）におけるユーザーの個人情報の取扱いについて、
-                        以下のとおりプライバシーポリシー（以下，「本ポリシー」といいます。）を定めます。
-                    </p>
+            <LegalSection title="1. 取得する情報">
+                <p>運営者は、次の情報を取得します。</p>
+                <LegalList
+                    items={[
+                        "登録するとき：ユーザー名、メールアドレス、パスワード。Googleで登録するときは、Googleアカウントの名前・メールアドレス・識別番号",
+                        "プロフィールに登録したもの：プロフィール画像、GitHubのURL、使っている技術のタグ",
+                        "本サービスに入力したもの：作品の情報、レビュー、AI相談の内容とAIの回答、お気に入り",
+                        "ログイン中に作品のサイトを開いた記録：開いた人・作品・日付",
+                        "利用するときに自動で送られるもの：IPアドレス、ブラウザの種類、Cookie",
+                        "お問い合わせフォームに入力したもの",
+                    ]}
+                />
+            </LegalSection>
 
-                    <div className="space-y-10 prose prose-sm md:prose-base max-w-none [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:my-2">
-                        <section>
-                            <h2 className="text-xl md:text-2xl font-semibold mb-4 border-l-4 border-blue-500 pl-3 bg-blue-50 rounded">
-                                お客様から取得する情報
-                            </h2>
-                            <p>当社は、お客様から以下の情報を取得します。</p>
-                            <ul>
-                                <li>氏名(ニックネームやペンネームも含む)</li>
-                                <li>メールアドレス</li>
-                                <li>写真や動画</li>
-                                <li>
-                                    Cookie(クッキー)を用いて生成された識別情報
-                                </li>
-                                <li>
-                                    当社ウェブサイトの滞在時間、入力履歴、購買履歴等の行動履歴
-                                </li>
-                                <li>
-                                    当社アプリの起動時間、入力履歴、購買履歴等の利用履歴
-                                </li>
-                            </ul>
-                        </section>
+            <LegalSection title="2. 利用する目的">
+                <LegalList
+                    items={[
+                        "登録の受付、本人の確認、ログインのため",
+                        "作品やレビューの表示、お知らせなど、本サービスの機能を提供するため",
+                        "作品を投稿した人に、サイトが開かれた人数を日ごと・タグごとに見せるため（だれが開いたかは見せません）",
+                        "パスワードの再設定など、必要なメールを送るため",
+                        "不正な利用を防ぎ、障害を調べるため",
+                        "お問い合わせに答えるため",
+                    ]}
+                />
+                <p>広告や宣伝には使いません。</p>
+            </LegalSection>
 
-                        <section>
-                            <h2 className="text-xl md:text-2xl font-semibold mb-4 border-l-4 border-blue-500 pl-3 bg-blue-50 rounded">
-                                お客様の情報を利用する目的
-                            </h2>
-                            <p>
-                                当社は、お客様から取得した情報を、以下の目的のために利用します。
-                            </p>
-                            <ul>
-                                <li>
-                                    当社サービスに関する登録の受付、本人確認、認証のため
-                                </li>
-                                <li>利用履歴の管理のため</li>
-                                <li>
-                                    行動履歴を分析し、サービス改善に役立てるため
-                                </li>
-                                <li>
-                                    提携する事業者・サービスの案内送付のため
-                                </li>
-                                <li>お問い合わせ対応のため</li>
-                                <li>規約や法令違反行為への対応のため</li>
-                                <li>
-                                    サービスの変更・提供中止・終了・契約解除の連絡のため
-                                </li>
-                                <li>規約の変更通知のため</li>
-                                <li>
-                                    その他、サービスの提供・維持・改善のため
-                                </li>
-                            </ul>
-                        </section>
+            <LegalSection title="3. 公開される情報">
+                <LegalList
+                    items={[
+                        "投稿した作品とレビューは、ユーザー名とともに、ログインしていない人にも公開されます。",
+                        "プロフィール（ユーザー名・画像・GitHubのURL・タグ・投稿した作品）は、ログインしている利用者に公開されます。",
+                        "メールアドレスは、ほかの利用者には公開しません。",
+                    ]}
+                />
+            </LegalSection>
 
-                        <section>
-                            <h2 className="text-xl md:text-2xl font-semibold mb-4 border-l-4 border-blue-500 pl-3 bg-blue-50 rounded">
-                                安全管理のために講じた措置
-                            </h2>
-                            <p>
-                                お客様から取得した情報の安全管理措置につきましては、
-                                末尾記載のお問い合わせ先にご連絡をいただきましたら、
-                                法令の定めに従い個別にご回答させていただきます。
-                            </p>
-                        </section>
+            <LegalSection title="4. AIに送る内容">
+                <p>
+                    「AI相談」では、AI（Anthropic社のClaude）を使います。そのため、AI相談に入力された次の内容を、Anthropic社に送ります。
+                </p>
+                <LegalList
+                    items={[
+                        "サービス名",
+                        "サービスの概要",
+                        "ターゲットユーザー",
+                        "悩み・相談したいこと",
+                    ]}
+                />
+                <p>
+                    ユーザー名・メールアドレス・パスワードは、AIに送りません。氏名や連絡先など、個人を特定できる情報は入力しないでください。
+                </p>
+                <p>
+                    送った内容は、Anthropic社の規約とプライバシーポリシーに従って扱われます。詳しくは
+                    <a
+                        href="https://www.anthropic.com/legal/privacy"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={linkClass}
+                    >
+                        Anthropic社のプライバシーポリシー
+                    </a>
+                    をご覧ください。
+                </p>
+            </LegalSection>
 
-                        <section>
-                            <h2 className="text-xl md:text-2xl font-semibold mb-4 border-l-4 border-blue-500 pl-3 bg-blue-50 rounded">
-                                AIに送る内容
-                            </h2>
-                            <p>
-                                「AI相談」では、AI（Anthropic社のClaude）を使います。
-                                そのため、AI相談に入力された次の内容を、Anthropic社に送ります。
-                            </p>
-                            <ul>
-                                <li>サービス名</li>
-                                <li>サービスの概要</li>
-                                <li>ターゲットユーザー</li>
-                                <li>悩み・相談したいこと</li>
-                            </ul>
-                            <p>
-                                ユーザー名・メールアドレス・パスワードは、AIに送りません。
-                                氏名や連絡先など、個人を特定できる情報は入力しないでください。
-                            </p>
-                            <p>
-                                送った内容は、Anthropic社の規約とプライバシーポリシーに従って扱われます。詳しくは{" "}
-                                <a
-                                    href="https://www.anthropic.com/legal/privacy"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="text-blue-600 hover:underline"
-                                >
-                                    Anthropic社のプライバシーポリシー
-                                </a>
-                                をご覧ください。
-                            </p>
-                        </section>
+            <LegalSection title="5. 外部のサービスの利用と第三者への提供">
+                <LegalList
+                    items={[
+                        "サーバーの運用、画像の保存、メールの送信、Googleでのログイン、お問い合わせフォーム（Googleフォーム）、AI相談のために、外部のサービスを使います。それぞれに必要な範囲で、情報を扱わせることがあります。",
+                        "上の場合と、法令にもとづく場合を除き、利用者の同意なく、個人情報を第三者に渡しません。",
+                    ]}
+                />
+            </LegalSection>
 
-                        <section>
-                            <h2 className="text-xl md:text-2xl font-semibold mb-4 border-l-4 border-blue-500 pl-3 bg-blue-50 rounded">
-                                第三者提供
-                            </h2>
-                            <p>
-                                当社は、個人データをお客様の同意なく第三者へ提供しません。
-                                但し、以下の場合は除きます。
-                            </p>
-                            <ul>
-                                <li>個人データの取扱いを外部委託する場合</li>
-                                <li>当社やサービスが買収された場合</li>
-                                <li>
-                                    事業パートナーと共同利用する場合（詳細は別途公表）
-                                </li>
-                                <li>法律により合法的に認められる場合</li>
-                            </ul>
-                        </section>
+            <LegalSection title="6. Cookie">
+                <p>
+                    ログインした状態を保つためと、不正な操作を防ぐために、Cookieを使います。広告のためのCookieは使いません。
+                </p>
+            </LegalSection>
 
-                        <section>
-                            <h2 className="text-xl md:text-2xl font-semibold mb-4 border-l-4 border-blue-500 pl-3 bg-blue-50 rounded">
-                                プライバシーポリシーの変更
-                            </h2>
-                            <p>
-                                当社は、必要に応じて本プライバシーポリシーを変更します。
-                                変更後の内容と施行時期については適切な方法で周知または通知します。
-                            </p>
-                        </section>
+            <LegalSection title="7. 安全のための対策">
+                <LegalList
+                    items={[
+                        "パスワードは、元の文字に戻せない形に変えて保存します。運営者も読むことはできません。",
+                        "ログインや登録の回数に制限を設け、不正な利用を防ぎます。",
+                    ]}
+                />
+            </LegalSection>
 
-                        <section>
-                            <h2 className="text-xl md:text-2xl font-semibold mb-4 border-l-4 border-blue-500 pl-3 bg-blue-50 rounded">
-                                お問い合わせ
-                            </h2>
-                            <p>
-                                開示・訂正・利用停止・削除をご希望の場合は、{" "}
-                                <Link
-                                    href={route ? route("contact") : "/contact"} // Ziggyがある場合はroute("contact")
-                                    className="text-blue-600 hover:underline"
-                                >
-                                    お問い合わせフォーム
-                                </Link>
-                                よりご連絡ください。
-                            </p>
-                        </section>
-                    </div>
+            <LegalSection title="8. 情報の確認・修正・削除">
+                <LegalList
+                    items={[
+                        "登録した情報は、プロフィール編集の画面から、いつでも確認・修正できます。",
+                        "退会すると、アカウントと、投稿した作品・レビュー・AI相談の履歴・お気に入り・届いたお知らせを削除します。",
+                        "作品のサイトを開いた記録は、だれが開いたかわからない形にして残ります。",
+                        "ほかの利用者にすでに届いたお知らせ（ユーザー名やレビューの内容を含むもの）は残ります。削除を希望する場合は、お問い合わせください。",
+                    ]}
+                />
+            </LegalSection>
 
-                    <div className="flex justify-end mt-14">
-                        <p className="text-sm text-gray-500 text-right">
-                            2025年9月28日 制定
-                            <br />
-                            2027年1月1日 改定
-                        </p>
-                    </div>
-                </div>
-                <div className="h-20"></div>
-            </div>
-        </AppLayout>
+            <LegalSection title="9. 本ポリシーの変更">
+                <p>
+                    運営者は、必要に応じて本ポリシーを変更することがあります。変更するときは、変更後の内容と効力が生じる日を、本サービス上に掲載してお知らせします。
+                </p>
+            </LegalSection>
+
+            <LegalSection title="10. お問い合わせ">
+                <p>
+                    情報の開示・訂正・利用停止・削除のご希望や、本ポリシーに関するご質問は、
+                    <Link href={route("contact")} className={linkClass}>
+                        お問い合わせの画面
+                    </Link>
+                    からご連絡ください。
+                </p>
+            </LegalSection>
+        </LegalPage>
     );
 }
