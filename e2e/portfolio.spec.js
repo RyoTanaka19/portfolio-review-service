@@ -243,6 +243,44 @@ test("新規登録して、作品を投稿できる", async ({ page }) => {
     await expect(page.getByText("検索結果：14件")).toBeVisible();
 });
 
+test("作品の画像を選ぶと確認でき、外したり、保存できない理由を見たりできる", async ({ page }) => {
+    await login(page, "owner");
+    await page.goto("/portfolios/4/edit");
+    const input = page.getByLabel("クリックまたはドラッグで追加");
+    const preview = page.getByRole("img", { name: "選んだ画像" });
+
+    await input.setInputFiles({ name: "memo.txt", mimeType: "text/plain", buffer: Buffer.from("a") });
+    await expect(page.getByRole("alert")).toHaveText("JPEG・PNGの画像を選んでください");
+    await input.setInputFiles({ name: "big.png", mimeType: "image/png", buffer: Buffer.alloc(2 * 1024 * 1024 + 1) });
+    await expect(page.getByRole("alert")).toHaveText("2MBまでの画像を選んでください");
+
+    // WebPは案内には書かないが、選べる
+    await input.setInputFiles({ name: "work.webp", mimeType: "image/webp", buffer: Buffer.from("a") });
+    await expect(preview).toHaveCount(1);
+    await page.getByRole("button", { name: "画像を外す" }).click();
+
+    await input.setInputFiles({ name: "work.png", mimeType: "image/png", buffer: PNG });
+    await expect(preview).toBeVisible();
+    await expect(page.getByRole("alert")).toHaveCount(0);
+    await page.getByRole("button", { name: "画像を外す" }).click();
+    await expect(preview).toHaveCount(0);
+
+    // ドラッグして入れる
+    const data = await page.evaluateHandle((base64) => {
+        const transfer = new DataTransfer();
+        const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+        transfer.items.add(new File([bytes], "work.png", { type: "image/png" }));
+        return transfer;
+    }, PNG.toString("base64"));
+    await page.getByText("クリックまたはドラッグで追加").dispatchEvent("drop", { dataTransfer: data });
+    await expect(preview).toBeVisible();
+
+    // このテストでは、画像の保存先につながらない
+    await page.getByRole("button", { name: "更新", exact: true }).click();
+    await expect(page.getByRole("alert")).toContainText("画像を保存できませんでした", { timeout: 15_000 });
+    await expect(preview).toBeVisible(); // 選んだ画像は残る
+});
+
 test("スマホでも、お知らせとマイページを開け、下のボタンを押せる", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 667 });
     await login(page, "owner");

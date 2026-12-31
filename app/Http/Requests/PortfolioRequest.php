@@ -52,8 +52,18 @@ class PortfolioRequest extends FormRequest
             'service_url' => 'required|url|max:255',
             'service_closed' => 'sometimes|boolean',
             'repository_url' => 'nullable|url|max:255',
+            'image' => 'nullable|image|mimes:jpeg,png,webp|max:2048',
+            'remove_image' => 'sometimes|boolean',
             'tags' => ['required', 'array', $this->onlyPortfolioTags(...)],
             'tags.*' => 'string',
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'image.max' => '2MBまでの画像を選んでください',
+            'image.*' => 'JPEG・PNGの画像（2MBまで）を選んでください',
         ];
     }
 }
