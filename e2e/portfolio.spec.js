@@ -339,6 +339,26 @@ test("ログインしていなくても、お問い合わせを送れる", async
     await expect(page.getByLabel("メールアドレス")).toHaveValue("owner@example.com");
 });
 
+test("ヘッダーの名前のメニューは、外を押すかEscキーで閉じる", async ({ page }) => {
+    await login(page, "owner");
+    const button = page.getByRole("button", { name: "見本作者" });
+    const item = page.getByRole("link", { name: "プロフィール編集" });
+
+    await button.click();
+    await expect(item).toBeVisible();
+    await page.mouse.click(5, 400);
+    await expect(item).toHaveCount(0);
+
+    await button.click();
+    await page.keyboard.press("Escape");
+    await expect(item).toHaveCount(0);
+    await expect(button).toBeFocused();
+
+    await button.click();
+    await item.click();
+    await page.waitForURL("**/profile");
+});
+
 test("トップ画面から、規約を開いたり、ログアウトしたりできる", async ({ page }) => {
     await page.goto("/");
     for (const name of ["ポートフォリオ一覧", "ログイン", "新規登録"]) {

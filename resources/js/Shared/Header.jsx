@@ -1,12 +1,14 @@
 import { Link, usePage, router } from "@inertiajs/react";
-import { useState, useEffect } from "react";
-import { Menu, X } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import { ChevronDown, Menu, X } from "lucide-react";
 import NotificationDropdown from "../Components/Notification/NotificationDropdown";
 
 export default function Header() {
     const { auth = {}, nav = [], url } = usePage().props;
     const [currentUser, setCurrentUser] = useState(auth?.user || null);
     const [dropdownOpen, setDropdownOpen] = useState(false); // ユーザードロップダウン
+    const dropdownRef = useRef(null);
+    const dropdownButtonRef = useRef(null);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false); // ハンバーガーメニュー
 
     // トップ画面でログアウトしても前の表示が残らないよう、画面を作り直す
@@ -27,6 +29,29 @@ export default function Header() {
         window.addEventListener("user-updated", handler);
         return () => window.removeEventListener("user-updated", handler);
     }, []);
+
+    // メニューの外を押したときと、Escキーを押したときに閉じる
+    useEffect(() => {
+        if (!dropdownOpen) return;
+
+        const closeOnOutside = (e) => {
+            if (!dropdownRef.current?.contains(e.target)) {
+                setDropdownOpen(false);
+            }
+        };
+        const closeOnEscape = (e) => {
+            if (e.key === "Escape") {
+                setDropdownOpen(false);
+                dropdownButtonRef.current?.focus();
+            }
+        };
+        document.addEventListener("pointerdown", closeOnOutside);
+        document.addEventListener("keydown", closeOnEscape);
+        return () => {
+            document.removeEventListener("pointerdown", closeOnOutside);
+            document.removeEventListener("keydown", closeOnEscape);
+        };
+    }, [dropdownOpen]);
 
     return (
         <header className="sticky top-0 z-50 border-b bg-white/80 backdrop-blur">
@@ -106,17 +131,32 @@ export default function Header() {
                             </Link>
 
                             {/* ユーザードロップダウン */}
-                            <div className="relative">
+                            <div className="relative" ref={dropdownRef}>
                                 <button
+                                    type="button"
+                                    ref={dropdownButtonRef}
                                     onClick={() =>
                                         setDropdownOpen(!dropdownOpen)
                                     }
-                                    className="block max-w-40 truncate font-medium text-gray-700 hover:text-gray-900"
+                                    aria-expanded={dropdownOpen}
+                                    className="flex max-w-48 items-center gap-1 rounded-full border border-gray-400 bg-white px-3 py-1 text-sm font-medium text-gray-700 hover:bg-gray-100"
                                 >
-                                    {currentUser.name}
+                                    <span className="truncate">
+                                        {currentUser.name}
+                                    </span>
+                                    <ChevronDown
+                                        size={16}
+                                        aria-hidden="true"
+                                        className={`shrink-0 transition-transform ${
+                                            dropdownOpen ? "rotate-180" : ""
+                                        }`}
+                                    />
                                 </button>
                                 {dropdownOpen && (
-                                    <div className="absolute right-0 mt-2 w-48 bg-white border rounded shadow-md z-10">
+                                    <div
+                                        onClick={() => setDropdownOpen(false)}
+                                        className="absolute right-0 mt-2 w-48 bg-white border rounded shadow-md z-10"
+                                    >
                                         <Link
                                             href={route(
                                                 "profile.show",
