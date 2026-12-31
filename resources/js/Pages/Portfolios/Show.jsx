@@ -11,12 +11,17 @@ export default function Show({ portfolio, auth, errors, flash }) {
                     <div className="w-full max-w-3xl bg-white rounded-lg shadow-md p-8">
                         {/* タイトル */}
                         <h1 className="text-3xl font-bold mb-6 text-center text-gray-800">
-                            <Link
-                                href={`/portfolio/${portfolio.id}/accesses`}
-                                className="hover:underline text-blue-600"
-                            >
-                                {portfolio.title}
-                            </Link>
+                            {/* アクセス分析は、投稿者だけが見られる */}
+                            {auth?.user?.id === portfolio.user_id ? (
+                                <Link
+                                    href={`/portfolio/${portfolio.id}/accesses`}
+                                    className="hover:underline text-blue-600"
+                                >
+                                    {portfolio.title}
+                                </Link>
+                            ) : (
+                                portfolio.title
+                            )}
                         </h1>
 
                         {/* OGP画像 */}
