@@ -6,7 +6,6 @@ use App\Models\Portfolio;
 use App\Models\Bookmark;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
-use App\Helpers\PortfolioHelper;
 
 class BookmarkController extends Controller
 {
@@ -98,8 +97,7 @@ class BookmarkController extends Controller
                     'service_url' => $p->service_url,  // サービスURL
                     'user_id' => $p->user_id,  // ポートフォリオのユーザーID
                     'user_name' => $p->user->name ?? '未設定',  // ユーザー名（未設定の場合は「未設定」）
-                    // サービスURLからOGP画像を取得
-                    'image_url' => $p->service_url ? PortfolioHelper::getOgImage($p->service_url) : null,
+                    'image_url' => $p->image_url,  // 保存してあるOGP画像
                     // タグ情報を整形
                     'tags' => $p->tags->map(fn($t) => $t->name)->toArray(),
                     // レビュー情報を整形
