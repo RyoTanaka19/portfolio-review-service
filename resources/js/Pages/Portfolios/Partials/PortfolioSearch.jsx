@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useId, useState } from "react";
 import { router } from "@inertiajs/react";
 import UserAutocomplete from "@/Components/AutoComplete/UserAutoComplete";
 
@@ -16,7 +16,11 @@ export default function PortfolioSearch({
     const [tagFilter, setTagFilter] = useState(filters.tag || "");
     const [searching, setSearching] = useState(false); // 検索中フラグを追加
 
-    const handleSearch = () => {
+    const tagId = useId();
+
+    // 検索ボタンでも、Enterキーでも検索できる
+    const handleSearch = (e) => {
+        e.preventDefault();
         setSearching(true); // 検索中に設定
 
         router.get(
@@ -42,14 +46,21 @@ export default function PortfolioSearch({
     };
 
     return (
-        <div className="w-full max-w-3xl mx-auto mb-4">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+        <div className="w-full max-w-3xl mx-auto">
+            <form
+                onSubmit={handleSearch}
+                className="grid grid-cols-1 md:grid-cols-[1fr_1fr_auto] gap-4 items-end"
+            >
                 {/* タグ検索 */}
                 <div className="flex flex-col">
-                    <label className="text-sm font-medium mb-1">
+                    <label
+                        htmlFor={tagId}
+                        className="text-sm font-medium mb-1"
+                    >
                         タグで検索
                     </label>
                     <select
+                        id={tagId}
                         value={tagFilter}
                         onChange={(e) => setTagFilter(e.target.value)}
                         className="border px-3 py-2 rounded focus:outline-none focus:ring-2 focus:ring-blue-400"
@@ -69,32 +80,31 @@ export default function PortfolioSearch({
                     setUserNameFilter={setUserNameFilter}
                 />
 
-                {/* 検索ボタン */}
-                <div className="flex items-center mt-2 md:mt-0">
+                {/* 検索・クリアのボタン */}
+                <div className="flex items-center gap-3 mt-2 md:mt-0">
                     <button
-                        type="button"
-                        onClick={handleSearch}
-                        className="w-full md:w-auto px-6 py-2 bg-purple-500 text-white rounded hover:bg-purple-600 transition"
+                        type="submit"
+                        className="flex-1 md:flex-none px-6 py-2 bg-purple-500 text-white rounded hover:bg-purple-600 transition"
                     >
                         検索
                     </button>
+                    {/* 検索結果が出るまでは押せない。押すと、条件のない元の一覧に戻る */}
+                    <button
+                        type="button"
+                        onClick={() => router.get(route("portfolios.index"))}
+                        disabled={!searched || searching}
+                        className="flex-1 md:flex-none px-6 py-2 border border-gray-400 bg-white text-gray-700 rounded hover:bg-gray-100 transition disabled:cursor-not-allowed disabled:border-gray-200 disabled:bg-gray-100 disabled:text-gray-400"
+                    >
+                        クリア
+                    </button>
                 </div>
-            </div>
+            </form>
 
             {/* 検索結果（検索したときだけ表示） */}
             {(searching || searched) && (
-                <div className="mt-4 text-center text-purple-500">
-                    <h2 className="text-xl font-bold">検索結果</h2>
-                    <div className="mt-2">
-                        {searching ? (
-                            <p>検索中...</p>
-                        ) : total > 0 ? (
-                            <p>{total} 件の検索結果があります</p>
-                        ) : (
-                            <p>検索結果0件</p>
-                        )}
-                    </div>
-                </div>
+                <h2 className="mt-6 text-center text-xl font-bold text-purple-500">
+                    {searching ? "検索中..." : `検索結果：${total}件`}
+                </h2>
             )}
         </div>
     );
