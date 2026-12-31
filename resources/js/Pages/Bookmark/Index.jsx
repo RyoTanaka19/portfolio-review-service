@@ -25,8 +25,7 @@ export default function Index({ portfolios: initialPortfolios = [], auth }) {
     return (
         <AppLayout>
             <Head title="お気に入り" />
-            {/* ページ全体を bg-gray-100 に */}
-            <div className="bg-gray-100 min-h-screen">
+            <div className="min-h-screen">
                 <header className="px-8 py-6 bg-white shadow flex justify-center">
                     <h1 className="text-3xl font-bold text-yellow-500">
                         お気に入り一覧

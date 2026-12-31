@@ -46,7 +46,7 @@ export default function AdvicesIndex({ advices }) {
     return (
         <AppLayout>
             <Head title="AI相談の履歴" />
-            <div className="flex-1 p-6 bg-gray-50">
+            <div className="flex-1 p-6">
                 <h1 className="text-3xl font-bold mb-6 text-center text-green-500">
                     過去のアドバイス一覧
                 </h1>

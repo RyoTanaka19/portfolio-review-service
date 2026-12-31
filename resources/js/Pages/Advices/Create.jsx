@@ -92,7 +92,7 @@ export default function Create({ remaining: initialRemaining }) {
     return (
         <AppLayout>
             <Head title="AI相談" />
-            <div className="flex-1 flex justify-center bg-gray-50 p-4">
+            <div className="flex-1 flex justify-center p-4">
                 <div className="w-full max-w-2xl mt-10 bg-white p-8 rounded-lg shadow-md">
                     {/* AI相談タイトル */}
                     <h1 className="text-3xl font-bold text-center text-green-500 mb-6">

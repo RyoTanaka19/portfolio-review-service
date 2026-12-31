@@ -8,7 +8,7 @@
         <title>@yield('title') - PortfolioReview</title>
         <link rel="icon" type="image/png" href="/images/favicon.png">
         <style>
-            body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #f3f4f6; color: #374151; font-family: sans-serif; }
+            body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #faf5ff; color: #374151; font-family: sans-serif; }
             main { box-sizing: border-box; width: 100%; max-width: 32rem; padding: 2rem 1rem; text-align: center; }
             h1 { margin: 0 0 1rem; font-size: 1.5rem; color: #9333ea; }
             p { margin: 0 0 2rem; line-height: 1.8; }

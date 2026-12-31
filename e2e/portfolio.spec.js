@@ -73,6 +73,23 @@ test("レビューを書いて、作者が確認済みにできる", async ({ pa
     await expect(page.getByText("作成者が確認済み")).toBeVisible();
 });
 
+test("ログインは入力がそろうと押せ、新規登録と再設定の画面へも進める", async ({ page }) => {
+    await page.goto("/login");
+    const form = page.locator(".auth-card");
+    const submit = form.getByRole("button", { name: "ログイン", exact: true });
+    await expect(submit).toBeDisabled();
+    await page.locator("#email").fill("owner@example.com");
+    await expect(submit).toBeDisabled();
+    await page.locator("#password").fill("password");
+    await expect(submit).toBeEnabled();
+
+    await form.getByRole("link", { name: "新規登録", exact: true }).click();
+    await expect(page).toHaveURL(/\/register$/);
+    await page.goBack();
+    await form.getByRole("link", { name: "パスワードを忘れた方", exact: true }).click();
+    await expect(page).toHaveURL(/\/forgot-password$/);
+});
+
 test("新規登録して、作品を投稿できる", async ({ page }) => {
     await page.goto("/register");
     await page.locator("#name").fill("新しい人");

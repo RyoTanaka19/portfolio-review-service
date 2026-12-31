@@ -3,7 +3,8 @@ import Footer from "../Shared/Footer";
 
 export default function AppLayout({ children }) {
     return (
-        <div className="flex flex-col min-h-screen relative">
+        // 背景の色は、ここで全画面まとめて決める
+        <div className="flex flex-col min-h-screen relative bg-purple-50">
             {/* ヘッダー */}
             <Header />
 

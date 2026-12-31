@@ -1,5 +1,4 @@
 import React from "react";
-import Checkbox from "@/Components/Checkbox";
 import InputError from "@/Components/InputError";
 import InputLabel from "@/Components/InputLabel";
 import PrimaryButton from "@/Components/PrimaryButton";
@@ -14,13 +13,15 @@ export default function Login({ status, canResetPassword }) {
     const { data, setData, post, processing, errors, reset } = useForm({
         email: "",
         password: "",
-        remember: false,
     });
 
     const { flash = {} } = usePage().props;
     const [flashMessage, setFlashMessage] = React.useState(
         flash.flash || status || ""
     );
+
+    // メールアドレスとパスワードが入力されるまで、ログインボタンを押せないようにする
+    const canSubmit = data.email.trim() !== "" && data.password !== "";
 
     const submit = (e) => {
         e.preventDefault();
@@ -33,7 +34,7 @@ export default function Login({ status, canResetPassword }) {
         <AppLayout>
             <Head title="ログイン" />
 
-            <div className="auth-screen flex min-h-screen items-center justify-center bg-purple-50 py-12 px-4 sm:px-6 lg:px-8">
+            <div className="auth-screen flex min-h-screen items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
                 <div className="w-full max-w-md lg:max-w-xl space-y-8">
                     {/* フラッシュメッセージ */}
                     {flashMessage && (
@@ -113,48 +114,13 @@ export default function Login({ status, canResetPassword }) {
                                 />
                             </div>
 
-                            {/* ログイン状態保持 */}
-                            <div className="flex items-center">
-                                <Checkbox
-                                    name="remember"
-                                    checked={data.remember}
-                                    onChange={(e) =>
-                                        setData("remember", e.target.checked)
-                                    }
-                                />
-                                <span className="ml-2 text-sm text-gray-600">
-                                    ログイン状態を保持する
-                                </span>
-                            </div>
-
-                            {/* パスワードリセット & ログインボタン */}
-                            <div className="flex items-center justify-between">
-                                {canResetPassword && (
-                                    <Link
-                                        href={route("password.request")}
-                                        className="text-sm text-gray-600 underline hover:text-gray-900"
-                                    >
-                                        パスワードをお忘れですか？
-                                    </Link>
-                                )}
-                                <PrimaryButton
-                                    disabled={processing}
-                                    className="bg-blue-600 hover:bg-blue-700 text-white"
-                                >
-                                    ログイン
-                                </PrimaryButton>
-                            </div>
-                        </form>
-
-                        {/* 新規登録ボタン */}
-                        <div className="mt-6">
-                            <Link
-                                href={route("register")}
-                                className="w-full flex items-center justify-center px-4 py-2 border border-green-500 rounded shadow-sm bg-green-500 text-white hover:bg-green-600 transition-colors"
+                            <PrimaryButton
+                                disabled={!canSubmit || processing}
+                                className="w-full justify-center py-3 !text-base !tracking-normal bg-blue-600 enabled:hover:bg-blue-700 text-white"
                             >
-                                新規登録
-                            </Link>
-                        </div>
+                                ログイン
+                            </PrimaryButton>
+                        </form>
 
                         {/* Googleログイン */}
                         <div className="mt-6">
@@ -189,11 +155,33 @@ export default function Login({ status, canResetPassword }) {
                                     Googleでログイン
                                 </span>
                             </a>
-                            <p className="mt-2 text-xs text-gray-600">
+                            <p className="mt-2 text-xs text-gray-500">
                                 Googleではじめて利用する方は、続けると
                                 <TermsLinks />
                                 に同意したことになります。
                             </p>
+                        </div>
+
+                        <div className="mt-6 space-y-3 border-t pt-6 text-center">
+                            <p className="text-gray-700">
+                                はじめての方は{" "}
+                                <Link
+                                    href={route("register")}
+                                    className="font-bold text-green-700 underline hover:text-green-800"
+                                >
+                                    新規登録
+                                </Link>
+                            </p>
+                            {canResetPassword && (
+                                <p>
+                                    <Link
+                                        href={route("password.request")}
+                                        className="text-sm text-blue-600 underline hover:text-blue-800"
+                                    >
+                                        パスワードを忘れた方
+                                    </Link>
+                                </p>
+                            )}
                         </div>
                     </div>
                 </div>

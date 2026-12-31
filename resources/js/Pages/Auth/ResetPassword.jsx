@@ -26,7 +26,7 @@ export default function ResetPassword({ token, email }) {
         <AppLayout>
             <Head title="パスワード再設定" />
 
-            <div className="auth-screen flex min-h-screen items-center justify-center bg-purple-50 py-12 px-4 sm:px-6 lg:px-8">
+            <div className="auth-screen flex min-h-screen items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
                 <div className="w-full max-w-md lg:max-w-xl space-y-8">
                     <div className="auth-card bg-white shadow-md rounded-lg px-8 py-10 lg:px-12">
                         <h2 className="text-2xl font-bold text-center text-gray-900 mb-6">

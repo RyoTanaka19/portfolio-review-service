@@ -123,7 +123,7 @@ export default function Index({ portfolio, accessData, tagAccessData }) {
     };
 
     const EmptyMessageBox = ({ icon, message }) => (
-        <div className="flex flex-col items-center justify-center h-64 bg-gray-100 rounded shadow">
+        <div className="flex flex-col items-center justify-center h-64 bg-white rounded shadow">
             <div className="text-4xl text-gray-400 mb-4">{icon}</div>
             <p className="text-gray-500 text-lg text-center px-4">{message}</p>
         </div>

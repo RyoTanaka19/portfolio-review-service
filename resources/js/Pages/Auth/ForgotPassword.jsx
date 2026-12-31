@@ -29,7 +29,7 @@ export default function ForgotPassword() {
         <AppLayout>
             <Head title="パスワードをお忘れですか?" />
 
-            <div className="auth-screen flex min-h-screen items-center justify-center bg-purple-50 py-12 px-4 sm:px-6 lg:px-8">
+            <div className="auth-screen flex min-h-screen items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
                 <div className="w-full max-w-2xl">
                     {/* フラッシュメッセージ */}
                     {flashMessage && (

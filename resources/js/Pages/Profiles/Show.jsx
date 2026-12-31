@@ -12,10 +12,9 @@ export default function Show() {
         <AppLayout auth={{ user: { id: authUserId } }}>
             <Head title={`${user.name} のプロフィール`} />
 
-            {/* 全体の背景グレー */}
-            <div className="bg-gray-100 min-h-screen py-10 flex flex-col items-center">
+            <div className="min-h-screen py-10 flex flex-col items-center">
                 {/* プロフィールカード */}
-                <div className="w-full max-w-4xl p-6 bg-gray-100 rounded-2xl">
+                <div className="w-full max-w-4xl p-6">
                     <div className="bg-white rounded-2xl shadow-md p-6 flex flex-col items-center gap-6">
                         {/* プロフィール画像 */}
                         <div className="w-32 h-32 sm:w-40 sm:h-40 bg-gray-200 rounded-full overflow-hidden">
