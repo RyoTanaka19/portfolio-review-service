@@ -51,4 +51,13 @@ class AuthenticationTest extends TestCase
         $this->assertGuest();
         $response->assertRedirect('/');
     }
+
+    public function test_users_with_a_six_character_password_can_still_log_in(): void
+    {
+        $user = User::factory()->create(['password' => bcrypt('123456')]);
+
+        $this->post('/login', ['email' => $user->email, 'password' => '123456']);
+
+        $this->assertAuthenticatedAs($user);
+    }
 }

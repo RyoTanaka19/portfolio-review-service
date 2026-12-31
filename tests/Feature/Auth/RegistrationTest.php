@@ -23,10 +23,35 @@ class RegistrationTest extends TestCase
             'email' => 'test@example.com',
             'password' => 'password',
             'password_confirmation' => 'password',
+            'terms' => true,
         ]);
 
         $this->assertAuthenticated();
         $response->assertRedirect(route('portfolios.index', absolute: false));
+    }
+
+    public function test_agreeing_to_the_terms_is_required(): void
+    {
+        $input = ['name' => '見本', 'email' => 'user@example.com', 'password' => 'password', 'password_confirmation' => 'password'];
+
+        foreach ([$input, [...$input, 'terms' => false]] as $body) {
+            $this->post('/register', $body)
+                ->assertSessionHasErrors(['terms' => '利用規約とプライバシーポリシー への同意が必要です。']);
+        }
+        $this->assertDatabaseCount('users', 0);
+    }
+
+    public function test_password_needs_eight_characters(): void
+    {
+        $this->post('/register', [
+            'name' => '見本',
+            'email' => 'user@example.com',
+            'password' => '1234567',
+            'password_confirmation' => '1234567',
+            'terms' => true,
+        ])->assertSessionHasErrors(['password' => 'パスワード は 8 文字以上で入力してください。']);
+
+        $this->assertGuest();
     }
 
     public function test_only_ten_accounts_can_be_registered_in_an_hour_from_the_same_address(): void
@@ -64,6 +89,7 @@ class RegistrationTest extends TestCase
             'email' => "user{$number}@example.com",
             'password' => 'password',
             'password_confirmation' => 'password',
+            'terms' => true,
         ]);
     }
 }

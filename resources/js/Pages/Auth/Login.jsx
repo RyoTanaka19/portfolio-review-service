@@ -3,6 +3,8 @@ import Checkbox from "@/Components/Checkbox";
 import InputError from "@/Components/InputError";
 import InputLabel from "@/Components/InputLabel";
 import PrimaryButton from "@/Components/PrimaryButton";
+import TermsLinks from "@/Components/TermsLinks";
+import PasswordInput from "@/Components/PasswordInput";
 import TextInput from "@/Components/TextInput";
 import AppLayout from "@/Layouts/AppLayout";
 import { Head, Link, useForm, usePage } from "@inertiajs/react";
@@ -31,8 +33,8 @@ export default function Login({ status, canResetPassword }) {
         <AppLayout>
             <Head title="ログイン" />
 
-            <div className="flex min-h-screen items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-                <div className="w-full max-w-md space-y-8">
+            <div className="auth-screen flex min-h-screen items-center justify-center bg-purple-50 py-12 px-4 sm:px-6 lg:px-8">
+                <div className="w-full max-w-md lg:max-w-xl space-y-8">
                     {/* フラッシュメッセージ */}
                     {flashMessage && (
                         <FlashMessage
@@ -42,7 +44,7 @@ export default function Login({ status, canResetPassword }) {
                         />
                     )}
 
-                    <div className="bg-white shadow-md rounded-lg px-8 py-10">
+                    <div className="auth-card bg-white shadow-md rounded-lg px-8 py-10 lg:px-12">
                         <h2 className="text-2xl font-bold text-center text-blue-400 mb-6">
                             ログイン
                         </h2>
@@ -93,15 +95,14 @@ export default function Login({ status, canResetPassword }) {
                                         </>
                                     }
                                 />
-                                <TextInput
+                                <PasswordInput
                                     id="password"
-                                    type="password"
                                     name="password"
                                     value={data.password}
-                                    className="mt-1 block w-full"
+                                    className="mt-1"
                                     autoComplete="current-password"
-                                    placeholder="パスワード（6文字以上）"
-                                    minLength={6} // フロント側でも6文字未満は入力エラー
+                                    placeholder="パスワードを入力"
+                                    minLength={6} // 8文字以上に変える前に登録した人も、ログインできるようにする
                                     onChange={(e) =>
                                         setData("password", e.target.value)
                                     }
@@ -188,6 +189,11 @@ export default function Login({ status, canResetPassword }) {
                                     Googleでログイン
                                 </span>
                             </a>
+                            <p className="mt-2 text-xs text-gray-600">
+                                Googleではじめて利用する方は、続けると
+                                <TermsLinks />
+                                に同意したことになります。
+                            </p>
                         </div>
                     </div>
                 </div>

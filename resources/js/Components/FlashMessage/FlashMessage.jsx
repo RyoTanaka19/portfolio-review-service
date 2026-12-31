@@ -1,51 +1,61 @@
 import React, { useEffect, useState } from "react";
+import { Check, CircleAlert } from "lucide-react";
 
+const DISPLAY_MS = 5000;
+// 右へ滑って消える時間（tailwind.config.js の flash-out の0.8秒より少し長くし、滑り終わってから消す）
+const LEAVE_MS = 850;
+
+// 「ログインしました」などのお知らせを、ヘッダーの下の右側にしばらく表示する
 export default function FlashMessage({ message, type = "success", onClose }) {
-    const [visible, setVisible] = useState(false);
+    const [leaving, setLeaving] = useState(false); // 右へ滑って消えている途中か
+
+    // 新しいお知らせは、はじめから表示し直す
+    useEffect(() => setLeaving(false), [message]);
 
     useEffect(() => {
         if (!message) return;
 
-        // 表示開始（スライドイン）
-        setVisible(true);
-
-        // 3秒後にスライドアウト
-        const timer = setTimeout(() => {
-            setVisible(false);
-            // アニメーション終了後に onClose
-            setTimeout(onClose, 300); // 300ms は下の transition と同じ
-        }, 3000);
+        const timer = leaving
+            ? setTimeout(() => {
+                  setLeaving(false);
+                  onClose();
+              }, LEAVE_MS)
+            : setTimeout(() => setLeaving(true), DISPLAY_MS);
 
         return () => clearTimeout(timer);
-    }, [message]);
+    }, [message, leaving]);
 
     if (!message) return null;
 
-    const bgColor =
-        type === "success"
-            ? "bg-green-500"
-            : type === "error"
-            ? "bg-red-500"
-            : "bg-gray-500";
+    const isError = type === "error";
+    const Icon = isError ? CircleAlert : Check;
 
     return (
         <div
-            className={`
-                fixed top-4 right-0 z-50 px-4 py-2 rounded text-white ${bgColor} shadow
-                transform transition-transform duration-300
-                ${visible ? "translate-x-0 mr-4" : "translate-x-full"}
-            `}
+            role={isError ? "alert" : "status"}
+            className="pointer-events-none fixed right-4 top-20 z-40 !m-0 max-w-[calc(100vw-2rem)]"
         >
-            {message}
-            <button
-                className="ml-2 text-white font-bold"
-                onClick={() => {
-                    setVisible(false);
-                    setTimeout(onClose, 300);
-                }}
+            <div
+                key={message}
+                className={`pointer-events-auto flex items-center gap-3 rounded-xl py-1 pl-4 pr-1 text-sm font-bold text-white shadow-lg motion-reduce:animate-none ${
+                    isError ? "bg-red-600" : "bg-[#1f7352]"
+                } ${leaving ? "animate-flash-out" : "animate-flash-in"}`}
             >
-                ×
-            </button>
+                <Icon
+                    className="h-5 w-5 shrink-0"
+                    strokeWidth={2.5}
+                    aria-hidden="true"
+                />
+                <p>{message}</p>
+                <button
+                    type="button"
+                    onClick={() => setLeaving(true)}
+                    aria-label="お知らせを閉じる"
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-lg hover:bg-white/15"
+                >
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
         </div>
     );
 }

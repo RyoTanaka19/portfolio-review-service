@@ -1,3 +1,42 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Edge がもともと出す目のアイコンと、二重にならないようにする */
+input::-ms-reveal {
+    display: none;
+}
+
+/* ログイン・新規登録などの画面 */
+@media (min-width: 1024px) {
+    /* ヘッダーとフッターを除いた、見えている範囲の真ん中に置く */
+    .auth-screen {
+        min-height: calc(100vh - 146px);
+        padding-block: 1.5rem;
+    }
+}
+
+/* 縦にも余裕のある画面では、文字と入力欄を大きくする */
+@media (min-width: 1024px) and (min-height: 900px) {
+    .auth-card h2 {
+        font-size: 1.875rem;
+        line-height: 2.25rem;
+    }
+
+    .auth-card label,
+    .auth-card form a,
+    .auth-card form span {
+        font-size: 1rem;
+        line-height: 1.5rem;
+    }
+
+    .auth-card input:not([type="checkbox"]) {
+        padding-block: 0.75rem;
+        font-size: 1.125rem;
+    }
+
+    .auth-card form button[class*="bg-"] {
+        font-size: 1.125rem !important;
+        letter-spacing: normal;
+    }
+}

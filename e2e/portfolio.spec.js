@@ -79,8 +79,25 @@ test("新規登録して、作品を投稿できる", async ({ page }) => {
     await page.locator("#email").fill("new@example.com");
     await page.locator("#password").fill("password123");
     await page.locator("#password_confirmation").fill("password123");
-    await page.getByRole("button", { name: "登録", exact: true }).click();
-    await expect(page).not.toHaveURL(/register/);
+    await page.getByRole("button", { name: "パスワードを表示する", exact: true }).click(); // 目のアイコン
+    await expect(page.locator("#password")).toHaveAttribute("type", "text");
+    await expect(page.locator("#password_confirmation")).toHaveAttribute("type", "password"); // 押した欄だけ見える
+    await page.getByRole("button", { name: "パスワードを隠す", exact: true }).click();
+    await expect(page.locator("#password")).toHaveAttribute("type", "password");
+    const submit = page.getByRole("button", { name: "登録する", exact: true });
+    await expect(submit).toBeDisabled(); // 規約に同意するまでは押せない
+    await page.getByRole("checkbox", { name: /に同意する/ }).check();
+    for (const id of ["#name", "#email", "#password", "#password_confirmation"]) {
+        const value = await page.locator(id).inputValue();
+        await page.locator(id).fill(""); // 必須の項目が1つでも空なら押せない
+        await expect(submit).toBeDisabled();
+        await page.locator(id).fill(value);
+        await expect(submit).toBeEnabled();
+    }
+    await submit.click();
+    const message = page.getByText("新規登録が完了しました");
+    await expect(message).toBeVisible();
+    expect((await message.boundingBox()).y).toBeGreaterThan(64); // ヘッダーのボタンと重ならない
 
     await page.goto("/portfolios/create");
     await page.getByPlaceholder("作品のタイトル名").fill("わたしの作品");
@@ -120,8 +137,8 @@ test("パスワードを変えると、ほかの端末だけログアウトさ�
 
     await page.goto("/profile");
     await page.getByPlaceholder("現在のパスワードを入力してください").fill("password");
-    await page.getByPlaceholder("パスワード(6文字以上)", { exact: true }).fill("newpassword");
-    await page.getByPlaceholder("パスワード(確認)(6文字以上)").fill("newpassword");
+    await page.getByPlaceholder("パスワード(8文字以上)", { exact: true }).fill("newpassword");
+    await page.getByPlaceholder("パスワード(確認)(8文字以上)").fill("newpassword");
     await page.getByRole("button", { name: "保存", exact: true }).last().click();
     await expect(page.getByText("パスワードを更新しました").first()).toBeVisible();
 

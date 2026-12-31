@@ -1,7 +1,7 @@
 import InputError from "@/Components/InputError";
 import InputLabel from "@/Components/InputLabel";
 import PrimaryButton from "@/Components/PrimaryButton";
-import TextInput from "@/Components/TextInput";
+import PasswordInput from "@/Components/PasswordInput";
 import { Transition } from "@headlessui/react";
 import { useRef, useState } from "react";
 import FlashMessage from "@/Components/FlashMessage/FlashMessage";
@@ -135,7 +135,7 @@ export default function UpdatePasswordForm({ className = "" }) {
                         htmlFor="current_password"
                         value="現在のパスワード"
                     />
-                    <TextInput
+                    <PasswordInput
                         id="current_password"
                         ref={currentPasswordInput}
                         value={formData.current_password}
@@ -145,9 +145,9 @@ export default function UpdatePasswordForm({ className = "" }) {
                                 current_password: e.target.value,
                             })
                         }
-                        type="password"
+                        label="現在のパスワード"
                         placeholder="現在のパスワードを入力してください"
-                        className="mt-1 block w-full"
+                        className="mt-1"
                         autoComplete="current-password"
                     />
                     <InputError
@@ -158,7 +158,7 @@ export default function UpdatePasswordForm({ className = "" }) {
 
                 <div>
                     <InputLabel htmlFor="password" value="新しいパスワード" />
-                    <TextInput
+                    <PasswordInput
                         id="password"
                         ref={passwordInput}
                         value={formData.password}
@@ -168,9 +168,8 @@ export default function UpdatePasswordForm({ className = "" }) {
                                 password: e.target.value,
                             })
                         }
-                        type="password"
-                        placeholder="パスワード(6文字以上)"
-                        className="mt-1 block w-full"
+                        placeholder="パスワード(8文字以上)"
+                        className="mt-1"
                         autoComplete="new-password"
                     />
                     <InputError
@@ -184,7 +183,7 @@ export default function UpdatePasswordForm({ className = "" }) {
                         htmlFor="password_confirmation"
                         value="パスワード（確認）"
                     />
-                    <TextInput
+                    <PasswordInput
                         id="password_confirmation"
                         value={formData.password_confirmation}
                         onChange={(e) =>
@@ -193,9 +192,9 @@ export default function UpdatePasswordForm({ className = "" }) {
                                 password_confirmation: e.target.value,
                             })
                         }
-                        type="password"
-                        placeholder="パスワード(確認)(6文字以上)"
-                        className="mt-1 block w-full"
+                        label="パスワード（確認用）"
+                        placeholder="パスワード(確認)(8文字以上)"
+                        className="mt-1"
                         autoComplete="new-password"
                     />
                     <InputError

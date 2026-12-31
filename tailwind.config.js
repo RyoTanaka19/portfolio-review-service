@@ -15,6 +15,15 @@ export default {
             fontFamily: {
                 sans: ['Figtree', ...defaultTheme.fontFamily.sans],
             },
+            // お知らせ（FlashMessage）が、右から滑り込み、右へ滑って消える動き
+            keyframes: {
+                'flash-in': { from: { transform: 'translateX(calc(100% + 1rem))' } },
+                'flash-out': { to: { transform: 'translateX(calc(100% + 1rem))' } },
+            },
+            animation: {
+                'flash-in': 'flash-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.25s backwards',
+                'flash-out': 'flash-out 0.8s cubic-bezier(0.64, 0, 0.78, 0) forwards',
+            },
         },
     },
 

@@ -22,7 +22,7 @@ class PasswordController extends Controller
                 'current_password' => ['required', 'current_password'], // 現在のパスワード確認
                 'password' => [
                     'required',
-                    Password::min(6), // ←6文字以上に設定
+                    Password::min(8),
                     'confirmed'
                 ],
             ], [
