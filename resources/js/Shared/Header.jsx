@@ -39,19 +39,29 @@ export default function Header() {
                     </Link>
                 </div>
 
-                {/* ハンバーガーメニュー（スマホ） */}
-                <div className="md:hidden flex items-center">
+                {currentUser && (
+                    <div className="flex items-center gap-4 mr-4">
+                        <span className="hidden xl:inline text-sm text-gray-500">
+                            こんにちは、{currentUser.name} さん
+                        </span>
+                        <NotificationDropdown user={currentUser} />
+                    </div>
+                )}
+
+                {/* ハンバーガーメニュー（スマホ・タブレット） */}
+                <div className="lg:hidden flex items-center">
                     <button
                         onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                         className="text-gray-700 hover:text-gray-900"
-                        aria-label="Toggle menu"
+                        aria-label="メニュー"
+                        aria-expanded={mobileMenuOpen}
                     >
                         {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
                     </button>
                 </div>
 
                 {/* PCナビゲーション */}
-                <nav className="hidden md:flex items-center gap-4">
+                <nav className="hidden lg:flex items-center gap-4 whitespace-nowrap">
                     {nav.map((item) => (
                         <Link
                             key={item.href}
@@ -71,10 +81,6 @@ export default function Header() {
 
                     {currentUser ? (
                         <>
-                            <span className="text-sm text-gray-500">
-                                こんにちは、{currentUser.name} さん
-                            </span>
-                            <NotificationDropdown user={currentUser} />
                             <Link
                                 href="/portfolios/create"
                                 className="px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600 text-sm"
@@ -112,7 +118,7 @@ export default function Header() {
                                     onClick={() =>
                                         setDropdownOpen(!dropdownOpen)
                                     }
-                                    className="font-medium text-gray-700 hover:text-gray-900"
+                                    className="block max-w-40 truncate font-medium text-gray-700 hover:text-gray-900"
                                 >
                                     {currentUser.name}
                                 </button>
@@ -164,7 +170,7 @@ export default function Header() {
 
             {/* モバイルメニュー */}
             {mobileMenuOpen && (
-                <div className="md:hidden bg-white border-t shadow-md">
+                <div className="lg:hidden bg-white border-t shadow-md">
                     <div className="flex flex-col px-4 py-2 space-y-2">
                         {nav.map((item) => (
                             <Link
@@ -220,6 +226,20 @@ export default function Header() {
                                     onClick={() => setMobileMenuOpen(false)}
                                 >
                                     お気に入り
+                                </Link>
+                                <Link
+                                    href={route("profile.show", currentUser.id)}
+                                    className="px-3 py-1 text-gray-700 hover:bg-gray-100 rounded"
+                                    onClick={() => setMobileMenuOpen(false)}
+                                >
+                                    マイページ
+                                </Link>
+                                <Link
+                                    href="/profile"
+                                    className="px-3 py-1 text-gray-700 hover:bg-gray-100 rounded"
+                                    onClick={() => setMobileMenuOpen(false)}
+                                >
+                                    プロフィール編集
                                 </Link>
                                 <button
                                     onClick={() => {

@@ -65,7 +65,7 @@ export default function RankingHeader({ title, description, activeKey }) {
         <header
             className={`px-8 py-8 shadow text-center ${gradientBg[activeKey]}`}
         >
-            <h1 className="text-3xl font-bold">{title}</h1>
+            <h1 className="text-2xl sm:text-3xl font-bold">{title}</h1>
             <p className="text-gray-600 mt-2 text-base">{description}</p>
 
             <div className="mt-4 flex justify-center gap-4 flex-wrap">

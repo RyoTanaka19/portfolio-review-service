@@ -9,7 +9,7 @@ import UpdateProfileInformationForm from "./Partials/UpdateProfileInformationFor
 export default function Edit({ mustVerifyEmail, status }) {
     return (
         <AppLayout>
-            <Head title="Profile" />
+            <Head title="プロフィール編集" />
 
             {/* 全体の背景をグレーに */}
             <div className="py-12 bg-gray-100 min-h-screen">

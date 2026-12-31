@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Link, usePage } from "@inertiajs/react";
+import { Head, Link, usePage } from "@inertiajs/react";
 import AOS from "aos";
 import "aos/dist/aos.css";
 import FlashMessage from "@/Components/FlashMessage/FlashMessage";
@@ -44,7 +44,9 @@ const Home = () => {
     ];
 
     return (
-        <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100 relative">
+        <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100 relative py-12">
+            <Head title="トップ" />
+
             {flashMessage && (
                 <FlashMessage
                     message={flashMessage}
@@ -53,13 +55,14 @@ const Home = () => {
                 />
             )}
 
-            <div className="text-center mb-12">
-                <h1 className="text-5xl font-bold text-purple-600">
-                    ポートフォリオレビューサービス
+            <div className="text-center mb-12 px-4">
+                <h1 className="text-3xl md:text-5xl font-bold text-purple-600">
+                    <span className="inline-block">ポートフォリオ</span>
+                    <span className="inline-block">レビューサービス</span>
                 </h1>
             </div>
 
-            <div className="space-x-4 mb-12">
+            <div className="flex flex-wrap justify-center gap-4 mb-12 px-4">
                 {auth.user ? (
                     <Link
                         href={route("portfolios.create")}

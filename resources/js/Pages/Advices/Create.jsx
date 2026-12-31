@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link } from "@inertiajs/react";
+import { Head, Link } from "@inertiajs/react";
 import AppLayout from "@/Layouts/AppLayout";
 import FlashMessage from "@/Components/FlashMessage/FlashMessage";
 
@@ -91,6 +91,7 @@ export default function Create({ remaining: initialRemaining }) {
 
     return (
         <AppLayout>
+            <Head title="AI相談" />
             <div className="flex-1 flex justify-center bg-gray-50 p-4">
                 <div className="w-full max-w-2xl mt-10 bg-white p-8 rounded-lg shadow-md">
                     {/* AI相談タイトル */}

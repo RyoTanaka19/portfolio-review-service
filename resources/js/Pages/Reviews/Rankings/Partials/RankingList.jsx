@@ -1,5 +1,5 @@
 import React from "react";
-import { Link } from "@inertiajs/react";
+import { Head, Link } from "@inertiajs/react";
 import RankingHeader from "@/Pages/Reviews/Rankings/Partials/RankingHeader";
 
 export default function RankingList({
@@ -9,9 +9,10 @@ export default function RankingList({
 }) {
     return (
         <div className="bg-gray-100 min-h-screen">
+            <Head title={headerProps.title} />
             <RankingHeader {...headerProps} />
 
-            <main className="px-8 py-10 max-w-4xl mx-auto">
+            <main className="px-4 sm:px-8 py-10 max-w-4xl mx-auto">
                 {portfolios.length === 0 ? (
                     <p className="text-gray-500 text-center text-lg">
                         ランキング対象の投稿がまだありません。
@@ -23,15 +24,15 @@ export default function RankingList({
                                 key={p.id}
                                 className="bg-white rounded-2xl p-6 shadow-md hover:shadow-lg transition"
                             >
-                                <div className="flex items-start justify-between">
-                                    <div className="flex items-start gap-4">
+                                <div className="flex items-start justify-between gap-4">
+                                    <div className="flex items-start gap-4 min-w-0">
                                         {/* ランキング順位 */}
                                         <span
-                                            className={`text-3xl font-extrabold w-10 text-right ${colors.rank}`}
+                                            className={`text-3xl font-extrabold sm:w-10 text-right ${colors.rank}`}
                                         >
                                             {idx + 1}
                                         </span>
-                                        <div>
+                                        <div className="min-w-0 break-words">
                                             <Link
                                                 href={`/portfolio/${p.id}`}
                                                 className={`text-xl font-semibold ${colors.title}`}
@@ -52,7 +53,7 @@ export default function RankingList({
                                         </div>
                                     </div>
 
-                                    <div className="text-right">
+                                    <div className="text-right shrink-0 whitespace-nowrap">
                                         <div
                                             className={`text-2xl font-bold ${colors.reviews}`}
                                         >

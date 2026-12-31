@@ -37,10 +37,12 @@ export default function NotificationDropdown({ user }) {
     };
 
     return (
-        <div className="relative">
+        <div className="lg:relative">
             <button
                 onClick={() => setNotifOpen(!notifOpen)}
                 className="relative"
+                aria-label="お知らせ"
+                aria-expanded={notifOpen}
             >
                 🔔
                 {notifications.length > 0 && (
@@ -51,7 +53,7 @@ export default function NotificationDropdown({ user }) {
             </button>
 
             {notifOpen && (
-                <div className="absolute right-0 mt-2 w-80 bg-white border rounded shadow-md z-50">
+                <div className="absolute inset-x-4 top-16 max-h-96 overflow-y-auto lg:left-auto lg:right-0 lg:top-auto lg:mt-2 lg:w-80 bg-white border rounded shadow-md z-50">
                     {notifications.length === 0 && (
                         <p className="p-3 text-gray-500">通知はありません</p>
                     )}

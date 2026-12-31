@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link } from "@inertiajs/react";
+import { Head, Link } from "@inertiajs/react";
 import AppLayout from "@/Layouts/AppLayout";
 import BookmarkButton from "@/Components/Bookmark/BookmarkButton";
 import FlashMessage from "@/Components/FlashMessage/FlashMessage";
@@ -24,6 +24,7 @@ export default function Index({ portfolios: initialPortfolios = [], auth }) {
 
     return (
         <AppLayout>
+            <Head title="お気に入り" />
             {/* ページ全体を bg-gray-100 に */}
             <div className="bg-gray-100 min-h-screen">
                 <header className="px-8 py-6 bg-white shadow flex justify-center">
