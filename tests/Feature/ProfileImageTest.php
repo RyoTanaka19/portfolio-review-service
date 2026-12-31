@@ -66,6 +66,17 @@ class ProfileImageTest extends TestCase
         Storage::disk('s3')->assertExists($image);
     }
 
+    public function test_image_can_be_removed(): void
+    {
+        $this->upload($this->png())->assertOk();
+
+        $this->patchJson('/profile', ['name' => $this->user->name, 'email' => $this->user->email, 'delete_profile_image' => '1'])
+            ->assertOk()->assertJsonPath('profileImageUrl', null);
+
+        $this->assertNull($this->user->fresh()->profile_image);
+        $this->assertSame([], Storage::disk('s3')->allFiles());
+    }
+
     public function test_non_image_and_too_large_file_are_rejected(): void
     {
         // 名前は画像でも、中身が画像ではないファイル

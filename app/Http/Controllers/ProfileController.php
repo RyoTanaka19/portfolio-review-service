@@ -69,7 +69,7 @@ class ProfileController extends Controller
 
         try {
             $data = $request->validated();
-            unset($data['tags']); // タグは別処理
+            unset($data['tags'], $data['delete_profile_image']); // タグと画像は別処理
 
             // 画像アップロード（失敗したときに前の画像まで失わないよう、先に新しい画像を保存する）
             if ($request->hasFile('profile_image')) {
@@ -83,6 +83,10 @@ class ProfileController extends Controller
                 }
 
                 $data['profile_image'] = $newImage;
+            } elseif ($request->boolean('delete_profile_image')) {
+                $data['profile_image'] = null;
+            } else {
+                unset($data['profile_image']); // 画像を選んでいないときは、今の画像を残す
             }
 
             $user->fill($data);
@@ -96,8 +100,8 @@ class ProfileController extends Controller
                 $user->save();
             });
 
-            // 新しい画像に替わったあとで、古い画像を消す
-            if ($newImage && $oldImage) {
+            // 新しい画像に替えるか、画像を外したあとで、古い画像を消す
+            if ($oldImage && $user->profile_image !== $oldImage) {
                 Storage::disk('s3')->delete($oldImage);
             }
 

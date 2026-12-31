@@ -69,9 +69,17 @@ export default function DeleteUserForm({ usesGoogle, className = "" }) {
                     アカウント削除
                 </h2>
 
-                <p className="mt-1 text-sm text-gray-600">
-                    アカウントを削除すると、関連するすべてのデータやリソースが完全に削除されます。削除する前に、必要なデータや情報は必ずダウンロードしてください。
-                </p>
+                <div className="mt-1 text-sm leading-relaxed text-gray-600">
+                    <p>
+                        アカウントを削除すると、次のものがすべて消え、元に戻せません。
+                    </p>
+                    <ul className="mt-2 list-disc space-y-1 pl-5">
+                        <li>プロフィール</li>
+                        <li>投稿した作品と、その作品に届いたレビュー</li>
+                        <li>ほかの人の作品に書いたレビュー</li>
+                        <li>お気に入りと、届いたお知らせ</li>
+                    </ul>
+                </div>
             </header>
 
             <DangerButton onClick={confirmUserDeletion}>
@@ -86,6 +94,7 @@ export default function DeleteUserForm({ usesGoogle, className = "" }) {
 
                     <p className="mt-1 text-sm text-gray-600">
                         アカウントを削除すると、関連するすべてのデータやリソースが完全に削除されます。
+                        <br />
                         {usesGoogle
                             ? "「退会する」と入力して、アカウント削除を確定してください。"
                             : "パスワードを入力して、アカウント削除を確定してください。"}

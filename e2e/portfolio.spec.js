@@ -592,10 +592,54 @@ test("プロフィール画像を選ぶと確認でき、保存できないと�
     await page.goto("/profile");
     await page.locator("input[type=file]").setInputFiles({ name: "me.png", mimeType: "image/png", buffer: PNG });
     await expect(page.locator("form img").first()).toHaveAttribute("src", /^(blob|data):/);
+    const first = await page.locator("form img").first().getAttribute("src");
+    await page.getByLabel("画像を変更").setInputFiles({ name: "me2.png", mimeType: "image/png", buffer: PNG });
+    await expect(page.locator("form img").first()).not.toHaveAttribute("src", first);
+    await page.getByRole("button", { name: "画像を外す" }).click();
+    await expect(page.locator("form img")).toHaveCount(0);
+    await page.locator("input[type=file]").setInputFiles({ name: "me.png", mimeType: "image/png", buffer: PNG });
 
     // このテストでは、画像の保存先につながらない
     await page.getByRole("button", { name: "保存", exact: true }).first().click();
     await expect(page.getByText("画像を保存できませんでした")).toBeVisible({ timeout: 15_000 });
+});
+
+test("プロフィールは、名前が空だと直す欄が分かり、保存中は押せず、マイページに戻れる", async ({ page }) => {
+    await login(page, "editor");
+    await page.goto("/profile");
+    const name = page.getByLabel("名前");
+    const save = page.locator("form").first().locator("button[type=submit], button:not([type])").last();
+
+    await name.fill("");
+    await save.click();
+    await expect(page.getByText("名前を入力してください")).toBeVisible();
+    await expect(name).toBeFocused();
+    await expect(name).toHaveAttribute("aria-invalid", "true");
+
+    // サーバーで断られたときも、直す欄が選ばれる
+    const email = page.getByLabel("メールアドレス");
+    await name.fill("新しい名前");
+    await email.fill("owner@example.com");
+    await save.click();
+    await expect(email).toBeFocused();
+    await expect(page.getByText("既に登録されています")).toBeVisible();
+    await email.fill("Editor@Example.com"); // 大文字は、小文字にそろえて保存する
+    const tag = page.getByRole("button", { name: "見本の技術" });
+    await tag.click();
+    await expect(tag).toHaveAttribute("aria-pressed", "true");
+    await page.route("**/profile", async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        await route.continue();
+    });
+    await save.click();
+    await expect(save).toHaveText("保存中…");
+    await expect(save).toBeDisabled();
+    await expect(page.getByText("プロフィール情報を更新しました")).toBeVisible();
+    await expect(save).toHaveText("保存");
+    await expect(email).toHaveValue("editor@example.com");
+
+    await page.getByRole("link", { name: "マイページに戻る" }).click();
+    await expect(page.getByRole("heading", { name: "新しい名前" })).toBeVisible();
 });
 
 test("作品の削除は、モーダルで確かめてから行い、失敗したら理由が出る", async ({ page }) => {
