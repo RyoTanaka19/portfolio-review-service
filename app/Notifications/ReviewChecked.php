@@ -30,8 +30,9 @@ class ReviewChecked extends Notification
     public function toDatabase($notifiable)
     {
         return [
-            'message' => "{$this->checker->name} さんがあなたのレビューを確認しました", // チェックしたユーザーの名前を表示
+            'message' => "{$this->checker->name}さんがあなたのレビューを確認しました", // チェックしたユーザーの名前を表示
             'review_id' => $this->review->id, // 関連するレビューのID
+            'portfolio_id' => $this->review->portfolio_id,
             'comment' => $this->review->comment, // レビューのコメント
         ];
     }

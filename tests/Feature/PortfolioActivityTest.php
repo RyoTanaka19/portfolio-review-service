@@ -11,6 +11,7 @@ use App\Notifications\ReviewCreated;
 use App\Services\SiteChecker;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 /**
@@ -101,14 +102,55 @@ class PortfolioActivityTest extends TestCase
         $this->owner->notify(new ReviewCreated($review));
         $id = $this->owner->notifications()->sole()->id;
 
-        $this->actingAs($this->visitor)->getJson('/notifications')->assertOk()->assertJsonCount(0, 'notifications');
+        $this->actingAs($this->visitor)->getJson('/notifications/latest')->assertOk()->assertJsonCount(0, 'notifications');
         $this->patchJson("/notifications/{$id}/read")->assertNotFound();
         $this->assertNull($this->owner->notifications()->sole()->read_at);
 
-        $this->actingAs($this->owner)->getJson('/notifications')->assertOk()
-            ->assertJsonCount(1, 'notifications')->assertJsonPath('notifications.0.data.comment', '使いやすいです');
+        $this->actingAs($this->owner)->getJson('/notifications/latest')->assertOk()
+            ->assertJsonCount(1, 'notifications')->assertJsonPath('notifications.0.comment', '使いやすいです');
         $this->patchJson("/notifications/{$id}/read")->assertOk();
-        $this->actingAs($this->owner->fresh())->getJson('/notifications')->assertJsonCount(0, 'notifications');
+        $this->actingAs($this->owner->fresh())->getJson('/notifications/latest')->assertJsonPath('unread', 0)->assertJsonCount(1, 'notifications'); // 読んでも残る
+    }
+
+    public function test_history_shows_ten_per_page_and_can_be_read_at_once(): void
+    {
+        $portfolio = $this->portfolio();
+        $review = $this->review($portfolio, ['rating' => 4, 'comment' => null]);
+        foreach (range(1, 12) as $i) {
+            $this->owner->notify(new ReviewCreated($review));
+        }
+        $this->visitor->notify(new ReviewCreated($review));
+
+        $this->get('/notifications')->assertRedirect('/login');
+        $this->actingAs($this->owner)->get('/notifications')->assertOk()->assertInertia(fn ($page) => $page
+            ->has('notifications', 10)->where('unread', 12)
+            ->where('notifications.0.message', "{$review->user->name}さんから評価が届きました")
+            ->where('notifications.0.portfolio_title', $portfolio->title)
+            ->where('notifications.0.url', "/portfolio/{$portfolio->id}#reviews"));
+        $this->get('/notifications?page=2')->assertInertia(fn ($page) => $page->has('notifications', 2));
+        $this->get('/notifications?page=9')->assertRedirect('/notifications?page=2'); // ないページは、最後のページへ
+
+        $this->patchJson('/notifications/read-all')->assertOk();
+        $this->assertSame([0, 1], [$this->owner->unreadNotifications()->count(), $this->visitor->unreadNotifications()->count()]);
+
+        // 作品が削除されたら、押せないようにして理由を出す
+        $portfolio->delete();
+        $this->get('/notifications')->assertInertia(fn ($page) => $page
+            ->where('notifications.0.url', null)->where('notifications.0.gone', 'この作品は削除されました'));
+    }
+
+    public function test_old_notifications_are_shown_in_the_new_form(): void
+    {
+        $review = $this->review($this->portfolio(), ['rating' => 4, 'comment' => '後']);
+        $save = fn (array $data) => $this->owner->notifications()->create(['id' => Str::uuid(), 'type' => 'old', 'data' => $data]);
+        $first = fn () => $this->actingAs($this->owner)->getJson('/notifications/latest')->json('notifications.0');
+
+        $save(['review_id' => $review->id, 'message' => '見本さんがレビューを更新しました。以前の内容: 前 → 現在の内容: 後', 'comment' => '後']);
+        $this->assertSame(['見本さんがレビューを更新しました', '前', '後'], [$first()['message'], $first()['old_comment'], $first()['comment']]);
+        $this->assertSame("/portfolio/{$review->portfolio_id}#reviews", $first()['url']); // 作品の番号がなくても、レビューから分かる
+
+        $review->delete();
+        $this->assertSame([null, 'このレビューは削除されました', null, null], [$first()['url'], $first()['gone'], $first()['comment'], $first()['old_comment']]);
     }
 
     public function test_access_is_counted_once_a_day_per_user(): void
