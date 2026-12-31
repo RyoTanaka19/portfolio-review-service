@@ -20,28 +20,28 @@ test("検索したあとにページを移っても、絞り込みと件数が�
 
     await page.locator("select").selectOption("PHP");
     await page.getByRole("button", { name: "検索", exact: true }).click();
-    await expect(page.getByText("11 件の検索結果")).toBeVisible();
+    await expect(page.getByText("検索結果：11件")).toBeVisible();
 
     await page.getByRole("button", { name: "次へ" }).click();
     await expect(page.getByText("2 / 2")).toBeVisible();
-    await expect(page.getByText("11 件の検索結果")).toBeVisible();
+    await expect(page.getByText("検索結果：11件")).toBeVisible();
     await expect(page.locator("span", { hasText: /^Ruby$/ })).toHaveCount(0);
 
     await page.reload();
-    await expect(page.getByText("11 件の検索結果")).toBeVisible();
+    await expect(page.getByText("検索結果：11件")).toBeVisible();
     await expect(page.locator("select")).toHaveValue("PHP");
     await page.getByRole("button", { name: "前へ" }).click();
     await expect(page.getByText("1 / 2")).toBeVisible();
-    await expect(page.getByText("11 件の検索結果")).toBeVisible();
+    await expect(page.getByText("検索結果：11件")).toBeVisible();
 });
 
 test("条件を入れずに検索しても、ページを移ったあとに件数が消えない", async ({ page }) => {
     await page.goto("/portfolios");
     await page.getByRole("button", { name: "検索", exact: true }).click();
-    await expect(page.getByText("13 件の検索結果")).toBeVisible();
+    await expect(page.getByText("検索結果：13件")).toBeVisible();
     await page.getByRole("button", { name: "次へ" }).click();
     await expect(page.getByText("2 / 2")).toBeVisible();
-    await expect(page.getByText("13 件の検索結果")).toBeVisible();
+    await expect(page.getByText("検索結果：13件")).toBeVisible();
 });
 
 test("ユーザー名の候補を選んで検索できる", async ({ page }) => {
@@ -53,7 +53,28 @@ test("ユーザー名の候補を選んで検索できる", async ({ page }) => 
 
     await page.getByRole("button", { name: "検索", exact: true }).click();
     await expect(page).toHaveURL(/user_name=/);
-    await expect(page.getByText("13 件の検索結果")).toBeVisible();
+    await expect(page.getByText("検索結果：13件")).toBeVisible();
+});
+
+test("Enterキーで検索でき、クリアを押すと元の一覧に戻る", async ({ page }) => {
+    await page.goto("/portfolios");
+    const clear = page.getByRole("button", { name: "クリア", exact: true });
+    await page.getByLabel("タグで検索").selectOption("Ruby");
+    await expect(clear).toBeDisabled(); // 検索結果が出るまでは押せない
+    const input = page.getByLabel("ユーザー名で検索");
+    await input.pressSequentially("見本作");
+    await expect(page.getByRole("listitem").filter({ hasText: "見本作者" })).toBeVisible();
+    await input.press("Enter");
+    await expect(page.getByText("検索結果：2件")).toBeVisible();
+    await expect(page.getByRole("listitem").filter({ hasText: "見本作者" })).toHaveCount(0); // 候補は閉じる
+
+    await clear.click();
+    await expect(page).toHaveURL(/\/portfolios$/);
+    await expect(page.getByText("検索結果")).toHaveCount(0);
+    await expect(clear).toBeDisabled();
+    await expect(page.getByLabel("タグで検索")).toHaveValue("");
+    await expect(input).toHaveValue("");
+    await expect(page.getByText("1 / 2")).toBeVisible();
 });
 
 test("ランキングにレビューの件数が出る", async ({ page }) => {
@@ -171,7 +192,7 @@ test("新規登録して、作品を投稿できる", async ({ page }) => {
 
     await expect(page.getByText("ポートフォリオを作成しました")).toBeVisible();
     await page.getByRole("button", { name: "検索", exact: true }).click();
-    await expect(page.getByText("14 件の検索結果")).toBeVisible();
+    await expect(page.getByText("検索結果：14件")).toBeVisible();
 });
 
 test("スマホでも、お知らせとマイページを開け、下のボタンを押せる", async ({ page }) => {
