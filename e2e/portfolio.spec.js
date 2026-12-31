@@ -94,6 +94,25 @@ test("新規登録して、作品を投稿できる", async ({ page }) => {
     await expect(page.getByText("14 件の検索結果")).toBeVisible();
 });
 
+test("スマホでも、お知らせとマイページを開け、下のボタンを押せる", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    await login(page, "owner");
+    await page.goto("/portfolio/1");
+    await expect(page).toHaveTitle("見本の作品1 - PortfolioReview");
+
+    await page.getByRole("button", { name: "お知らせ" }).click();
+    await expect(page.getByText(/見本評価者.*レビュー|通知はありません/).first()).toBeInViewport({ ratio: 1 });
+    await page.getByRole("button", { name: "お知らせ" }).click();
+
+    // 下の帯に隠れていると、押せずに失敗する
+    await page.getByRole("link", { name: "一覧に戻る" }).click();
+    await expect(page).toHaveURL(/\/portfolios$/);
+
+    await page.getByRole("button", { name: "メニュー" }).click();
+    await page.getByRole("link", { name: "マイページ" }).click();
+    await expect(page).toHaveURL(/\/profile\/1$/);
+});
+
 test("プロフィール画像を選ぶと確認でき、保存できないときは理由が出る", async ({ page }) => {
     await login(page, "owner");
     await page.goto("/profile");

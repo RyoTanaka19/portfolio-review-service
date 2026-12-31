@@ -1,11 +1,12 @@
 import React from "react";
-import { Link } from "@inertiajs/react";
+import { Head, Link } from "@inertiajs/react";
 import ReviewIndex from "@/Pages/Portfolios/Partials/PortfolioReviews";
 import AppLayout from "@/Layouts/AppLayout";
 
 export default function Show({ portfolio, auth, errors, flash }) {
     return (
         <AppLayout auth={auth}>
+            <Head title={portfolio.title} />
             <div className="flex flex-col flex-1 bg-gray-100">
                 <div className="flex-1 flex justify-center py-10 px-4">
                     <div className="w-full max-w-3xl bg-white rounded-lg shadow-md p-8">

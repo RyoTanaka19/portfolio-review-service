@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link, router } from "@inertiajs/react";
+import { Head, Link, router } from "@inertiajs/react";
 import AppLayout from "@/Layouts/AppLayout";
 import axios from "axios";
 import BookmarkButton from "@/Components/Bookmark/BookmarkButton";
@@ -70,6 +70,7 @@ export default function Index({ portfolios, auth, allTags = [], flash = {} }) {
 
     return (
         <AppLayout>
+            <Head title="ポートフォリオ一覧" />
             {/* ページ全体の背景ラッパー */}
             <div className="bg-gray-100 min-h-screen">
                 <FlashMessage

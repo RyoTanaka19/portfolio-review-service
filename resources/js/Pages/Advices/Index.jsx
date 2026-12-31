@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Head } from "@inertiajs/react";
 import AppLayout from "@/Layouts/AppLayout";
 import FlashMessage from "@/Components/FlashMessage/FlashMessage";
 
@@ -44,6 +45,7 @@ export default function AdvicesIndex({ advices }) {
 
     return (
         <AppLayout>
+            <Head title="AI相談の履歴" />
             <div className="flex-1 p-6 bg-gray-50">
                 <h1 className="text-3xl font-bold mb-6 text-center text-green-500">
                     過去のアドバイス一覧

@@ -16,8 +16,6 @@ COPY vite.config.js tailwind.config.js postcss.config.cjs jsconfig.json ./
 COPY resources ./resources
 # 画面の道順（ziggy）と、Laravel のページ番号の見た目を読むために必要
 COPY --from=vendor /app/vendor ./vendor
-# ブラウザのタブに出る名前
-ENV VITE_APP_NAME=PortfolioReview
 RUN npm run build
 
 # 3. 実際に動かす箱
