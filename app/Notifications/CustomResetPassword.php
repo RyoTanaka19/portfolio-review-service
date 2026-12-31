@@ -34,6 +34,7 @@ public function toMail($notifiable): MailMessage
         ->markdown('emails.custom_reset_password', [
             'name' => $notifiable->name,
             'url' => $url,
+            'usesGoogle' => $notifiable->usesGoogle(),
         ]);
 }
 

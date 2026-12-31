@@ -90,6 +90,28 @@ class PasswordResetTest extends TestCase
         $this->assertSame([$other->id], DB::table('sessions')->pluck('user_id')->all());
     }
 
+    public function test_only_google_users_are_told_they_can_log_in_with_google(): void
+    {
+        $body = fn (User $user) => (string) (new CustomResetPassword('token'))->toMail($user)->render();
+
+        $this->assertStringContainsString('Googleでもログインできます', $body(User::factory()->create(['social_id' => 'google-id'])));
+        $this->assertStringNotContainsString('Google', $body(User::factory()->create()));
+    }
+
+    public function test_google_user_can_use_both_ways_after_reset(): void
+    {
+        $user = User::factory()->create(['social_id' => 'google-id']);
+
+        $this->post('/reset-password', [
+            'token' => Password::createToken($user), 'email' => $user->email,
+            'password' => 'new-password', 'password_confirmation' => 'new-password',
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame('google-id', $user->fresh()->social_id); // Googleとのつながりは残る
+        $this->post('/login', ['email' => $user->email, 'password' => 'new-password']);
+        $this->assertAuthenticatedAs($user);
+    }
+
     public function test_nobody_can_find_out_whether_an_email_is_registered(): void
     {
         $user = User::factory()->create();
