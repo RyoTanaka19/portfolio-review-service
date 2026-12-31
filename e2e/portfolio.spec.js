@@ -455,6 +455,25 @@ test("スマホでも、お知らせとマイページを開け、下のボタ�
     await expect(page).toHaveURL(/\/profile\/1$/);
 });
 
+test("マイページで評価を見られ、プロフィール編集へ進める（ほかの人のページには出ない）", async ({ page }) => {
+    await login(page, "owner");
+    await page.getByRole("button", { name: "見本作者" }).click();
+    await page.getByRole("link", { name: "マイページ" }).click();
+    await expect(page.getByRole("heading", { name: "投稿した作品" })).toBeVisible();
+    await expect(page.getByText(/総合評価 \d\.\d/).first()).toBeVisible();
+    await expect(page.getByText("画像はありません").first()).toBeVisible();
+    await expect(page.getByText("（自分だけに表示）")).toBeVisible();
+    const ownUrl = page.url();
+    await page.getByRole("link", { name: "プロフィールを編集" }).click();
+    await page.waitForURL("**/profile");
+
+    await page.goto(ownUrl.replace(/\d+$/, (id) => Number(id) + 1));
+    await expect(page.getByRole("heading", { name: "見本評価者" })).toBeVisible();
+    await expect(page.getByText("まだポートフォリオは投稿されていません。")).toBeVisible();
+    await expect(page.getByRole("link", { name: "プロフィールを編集" })).toHaveCount(0);
+    await expect(page.getByText("メールアドレス")).toHaveCount(0);
+});
+
 test("パスワードを変えると、ほかの端末だけログアウトされる", async ({ page, browser }) => {
     await login(page, "reviewer");
     const other = await (await browser.newContext()).newPage();

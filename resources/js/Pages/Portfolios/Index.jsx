@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Head, Link, router, usePage } from "@inertiajs/react";
+import AverageRating from "@/Components/AverageRating";
 import ServiceLink from "@/Components/ServiceLink";
 import DeleteDialog from "@/Components/DeleteDialog";
 import AppLayout from "@/Layouts/AppLayout";
@@ -8,21 +9,6 @@ import BookmarkButton from "@/Components/Bookmark/BookmarkButton";
 import PortfolioSearch from "@/Pages/Portfolios/Partials/PortfolioSearch";
 import FlashMessage from "@/Components/FlashMessage/FlashMessage";
 import Pagination from "@/Components/Pagination/Pagination";
-
-const average = (values) =>
-    values.reduce((sum, value) => sum + value, 0) / values.length;
-
-// 総合評価（1件ごとに、評価された項目の平均を出し、さらに全件で平均する）
-const averageRating = (reviews) =>
-    average(
-        reviews.map((r) =>
-            average(
-                [r.technical, r.usability, r.design, r.user_focus].filter(
-                    (score) => score !== null
-                )
-            )
-        )
-    ).toFixed(1);
 
 export default function Index({
     portfolios,
@@ -177,24 +163,7 @@ export default function Index({
 
                                 {/* 総合評価 */}
                                 <div className="mt-2">
-                                    {p.reviews?.length > 0 ? (
-                                        <p className="text-gray-600">
-                                            <span className="font-bold text-orange-700">
-                                                <span aria-hidden="true">
-                                                    ★{" "}
-                                                </span>
-                                                <span className="sr-only">
-                                                    総合評価{" "}
-                                                </span>
-                                                {averageRating(p.reviews)}
-                                            </span>{" "}
-                                            / 5（{p.reviews.length}件）
-                                        </p>
-                                    ) : (
-                                        <p className="text-gray-500">
-                                            まだ、レビューがありません
-                                        </p>
-                                    )}
+                                    <AverageRating reviews={p.reviews} />
                                 </div>
 
                                 <div className="mt-2 flex justify-between items-center">
