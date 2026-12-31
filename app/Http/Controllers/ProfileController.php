@@ -14,7 +14,6 @@ use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
-use App\Helpers\PortfolioHelper;
 
 class ProfileController extends Controller
 {
@@ -47,10 +46,7 @@ class ProfileController extends Controller
             $user->makeVisible('email');
         }
 
-        $portfolios = $user->portfolios()->with('reviews', 'tags')->get()->map(function ($p) {
-            $p->image_url = $p->service_url ? PortfolioHelper::getOgImage($p->service_url) : null;
-            return $p;
-        });
+        $portfolios = $user->portfolios()->with('reviews', 'tags')->get();
 
         $profileImageUrl = $user->profile_image ? Storage::disk('s3')->url($user->profile_image) : null;
 

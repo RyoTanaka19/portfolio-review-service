@@ -16,7 +16,8 @@ class Portfolio extends Model
         'title', 
         'description', 
         'service_url', 
-        'repository_url'
+        'repository_url',
+        'image_url',
     ];
 
     /**

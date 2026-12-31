@@ -5,7 +5,6 @@ namespace App\Helpers;
 use App\Models\Portfolio;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Cache;
-use App\Helpers\PortfolioHelper;
 
 class ReviewHelper
 {
@@ -53,7 +52,7 @@ class ReviewHelper
             'repository_url' => $p->repository_url,  // GitHubのURL
             'user_id' => $p->user->id ?? null,
             'user_name' => $p->user->name ?? '未設定',  // ユーザー名（未設定の場合は '未設定' と表示）
-            'image_url' => $p->service_url ? PortfolioHelper::getOgImage($p->service_url) : null,  // サービスURLからOGP画像を取得
+            'image_url' => $p->image_url,  // 保存してあるOGP画像
             'tags' => $p->tags->map(fn($t) => $t->name)->toArray(),  // タグ名を配列で取得
             'avg_rating' => round($p->$avgColumn, 2),  // 評価の平均値（2桁で四捨五入）
             'review_count' => $p->reviews->count(),  // レビュー件数

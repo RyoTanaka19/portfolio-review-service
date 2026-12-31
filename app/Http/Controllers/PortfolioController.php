@@ -9,6 +9,7 @@ use Inertia\Inertia;
 use App\Helpers\PortfolioHelper;
 use App\Http\Requests\PortfolioRequest;
 use App\Helpers\ReviewHelper;
+use App\Services\OgImageFetcher;
 
 class PortfolioController extends Controller
 {
@@ -73,7 +74,7 @@ class PortfolioController extends Controller
     }
 
     // 投稿保存
-    public function store(PortfolioRequest $request)
+    public function store(PortfolioRequest $request, OgImageFetcher $ogImage)
     {
         $validated = $request->validated();
 
@@ -83,6 +84,7 @@ class PortfolioController extends Controller
             'description' => $validated['description'],
             'service_url' => $validated['service_url'],
             'repository_url' => $validated['repository_url'] ?? null,
+            'image_url' => $ogImage->fetch($validated['service_url']),
         ]);
 
         if (!empty($validated['tags'])) {
@@ -127,14 +129,14 @@ class PortfolioController extends Controller
                 'description' => $portfolio->description,
                 'service_url' => $portfolio->service_url,
                 'repository_url' => $portfolio->repository_url,
-                'image_url' => PortfolioHelper::getOgImage($portfolio->service_url),
+                'image_url' => $portfolio->image_url,
                 'tags' => $portfolio->tags->pluck('name')->toArray(),
             ],
         ]);
     }
 
     // 投稿更新
-    public function update(PortfolioRequest $request, Portfolio $portfolio)
+    public function update(PortfolioRequest $request, Portfolio $portfolio, OgImageFetcher $ogImage)
     {
         if ($portfolio->user_id !== auth()->id()) {
             abort(403, 'Unauthorized action.');
@@ -142,12 +144,17 @@ class PortfolioController extends Controller
 
         $validated = $request->validated();
 
+        // 取得できなかったとき、サービスURLが同じなら今の画像を残す
+        $currentImage = $portfolio->service_url === $validated['service_url'] ? $portfolio->image_url : null;
+
         $portfolio->update([
             'title' => $validated['title'],
             'description' => $validated['description'],
             'service_url' => $validated['service_url'],
             'repository_url' => $validated['repository_url'] ?? null,
+            'image_url' => $ogImage->fetch($validated['service_url']) ?? $currentImage,
         ]);
+        ReviewHelper::clearRankingCache();
 
         $tagIds = [];
         if (!empty($validated['tags'])) {

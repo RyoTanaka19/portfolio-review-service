@@ -49,6 +49,7 @@
   - サービスはデプロイ済みのURLを貼るようにお願います🙇‍♂️
   - OGPの画像が設定されていない場合、OGP画像なしと表示されます。
   - (画像表示させたい場合、OGP画像の設定を予めお願いします。)
+  - OGP画像は、投稿・編集したときに取得します。
 
 ## 3. ポートフォリオのレビュー・通知
 ![portfolio-review-notificationexplanation](https://github.com/user-attachments/assets/d4d383c9-2b5d-4866-a5a3-41be9f5880be)</br>
