@@ -71,8 +71,7 @@ export default function Index({ portfolios, auth, allTags = [], flash = {} }) {
     return (
         <AppLayout>
             <Head title="ポートフォリオ一覧" />
-            {/* ページ全体の背景ラッパー */}
-            <div className="bg-gray-100 min-h-screen">
+            <div className="min-h-screen">
                 <FlashMessage
                     message={flashMessage.message}
                     type={flashMessage.type}

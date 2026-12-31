@@ -46,7 +46,7 @@ const Home = () => {
 
     return (
         <AppLayout>
-            <div className="flex flex-col items-center justify-center min-h-screen bg-purple-50 relative py-12">
+            <div className="flex flex-col items-center justify-center min-h-screen relative py-12">
                 <Head title="トップ" />
 
                 {flashMessage && (

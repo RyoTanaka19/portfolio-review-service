@@ -8,7 +8,7 @@ export default function RankingList({
     colors, // ← 複数の色をまとめて渡す
 }) {
     return (
-        <div className="bg-gray-100 min-h-screen">
+        <div className="min-h-screen">
             <Head title={headerProps.title} />
             <RankingHeader {...headerProps} />
 

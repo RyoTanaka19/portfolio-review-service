@@ -40,7 +40,7 @@ export default function Register({ status }) {
         <AppLayout>
             <Head title="新規登録" />
 
-            <div className="auth-screen flex min-h-screen items-center justify-center bg-purple-50 py-12 px-4 sm:px-6 lg:px-8">
+            <div className="auth-screen flex min-h-screen items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
                 <div className="w-full max-w-md lg:max-w-xl space-y-8">
                     {/* フラッシュメッセージ */}
                     {flashMessage && (
