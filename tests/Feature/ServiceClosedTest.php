@@ -110,10 +110,8 @@ class ServiceClosedTest extends TestCase
     {
         $this->portfolio->update(['service_closed' => true]);
 
-        foreach (['', '?open=1'] as $query) {
-            $this->actingAs(User::factory()->create())->get("/portfolio/{$this->portfolio->id}/visit{$query}")->assertOk()
-                ->assertInertia(fn ($page) => $page->component('Portfolios/ServiceUnavailable')->where('portfolio.service_closed', true)->where('isOwner', false));
-        }
+        $this->actingAs(User::factory()->create())->get("/portfolio/{$this->portfolio->id}/visit")->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Portfolios/ServiceUnavailable')->where('portfolio.service_closed', true)->where('isOwner', false));
         Http::assertNothingSent();
         $this->assertDatabaseCount('accesses', 0);
     }
@@ -129,7 +127,11 @@ class ServiceClosedTest extends TestCase
         Http::assertSentCount(1); // 続けて押しても、何度も見に行かない
         $this->assertDatabaseCount('accesses', 0);
 
-        $this->get("{$url}?open=1")->assertRedirect('https://example.com/'); // それでもサイトを開く
+        // サイトが直ったら、5分後には開けるようになる
+        Http::swap(new \Illuminate\Http\Client\Factory);
+        Http::fake(['*' => Http::response('')]);
+        $this->travel(6)->minutes();
+        $this->get($url)->assertRedirect('https://example.com/');
         $this->assertDatabaseCount('accesses', 1);
     }
 
