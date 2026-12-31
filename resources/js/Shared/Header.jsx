@@ -9,7 +9,9 @@ export default function Header() {
     const [dropdownOpen, setDropdownOpen] = useState(false); // ユーザードロップダウン
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false); // ハンバーガーメニュー
 
-    const handleLogout = () => router.post(route("logout"));
+    // トップ画面でログアウトしても前の表示が残らないよう、画面を作り直す
+    const handleLogout = () =>
+        router.post(route("logout"), {}, { preserveState: false });
 
     const isActive = (href) => {
         try {
@@ -28,12 +30,12 @@ export default function Header() {
 
     return (
         <header className="sticky top-0 z-50 border-b bg-white/80 backdrop-blur">
-            <div className="mx-auto max-w-6xl px-4 h-16 flex items-center justify-between">
+            <div className="px-4 lg:px-6 h-16 flex items-center justify-between">
                 {/* 左側：ロゴ */}
                 <div className="flex-1">
                     <Link
                         href="/"
-                        className="font-bold text-lg text-purple-500"
+                        className="font-bold text-lg text-purple-600"
                     >
                         PortfolioReview
                     </Link>
@@ -152,6 +154,12 @@ export default function Header() {
                     ) : (
                         <>
                             <Link
+                                href={route("portfolios.index")}
+                                className="px-3 py-1 bg-purple-500 text-white rounded hover:bg-purple-600 text-sm"
+                            >
+                                ポートフォリオ一覧
+                            </Link>
+                            <Link
                                 href={route("login")}
                                 className="px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600 text-sm"
                             >
@@ -253,6 +261,13 @@ export default function Header() {
                             </>
                         ) : (
                             <>
+                                <Link
+                                    href={route("portfolios.index")}
+                                    className="px-3 py-1 bg-purple-500 text-white rounded hover:bg-purple-600 text-sm"
+                                    onClick={() => setMobileMenuOpen(false)}
+                                >
+                                    ポートフォリオ一覧
+                                </Link>
                                 <Link
                                     href={route("login")}
                                     className="px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600 text-sm"
