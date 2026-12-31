@@ -6,6 +6,7 @@ export default function PortfolioSearch({
     allTags = [],
     filters = {},
     total, // 全ページを合わせた件数
+    searched, // 検索ボタンを押したあとの画面かどうか
     setPortfolioList,
     setPagination,
 }) {
@@ -34,9 +35,8 @@ export default function PortfolioSearch({
                         total: props.total,
                         filters: { user_name: userNameFilter, tag: tagFilter },
                     });
-
-                    setSearching(false); // 検索が完了したら検索中フラグを解除
                 },
+                onFinish: () => setSearching(false), // 失敗したときも解除する
             }
         );
     };
@@ -81,21 +81,21 @@ export default function PortfolioSearch({
                 </div>
             </div>
 
-            {/* 検索結果 */}
-            <div className="mt-4 text-center text-purple-500">
-                {/* ここに text-center を追加 */}
-                <h2 className="text-xl font-bold">検索結果</h2>
-                <div className="mt-2">
-                    {/* 検索結果が表示されるタイミングで、件数を表示 */}
-                    {searching ? (
-                        <p>検索中...</p> // 検索中は「検索中...」と表示
-                    ) : total > 0 ? (
-                        <p>{total} 件の検索結果があります</p>
-                    ) : (
-                        <p>検索結果0件</p>
-                    )}
+            {/* 検索結果（検索したときだけ表示） */}
+            {(searching || searched) && (
+                <div className="mt-4 text-center text-purple-500">
+                    <h2 className="text-xl font-bold">検索結果</h2>
+                    <div className="mt-2">
+                        {searching ? (
+                            <p>検索中...</p>
+                        ) : total > 0 ? (
+                            <p>{total} 件の検索結果があります</p>
+                        ) : (
+                            <p>検索結果0件</p>
+                        )}
+                    </div>
                 </div>
-            </div>
+            )}
         </div>
     );
 }
