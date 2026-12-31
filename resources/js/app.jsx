@@ -1,3 +1,4 @@
+import "./backGuard"; // Inertiaより先に読み込む
 import "../css/app.css";
 import "./bootstrap";
 import "./ziggy";

@@ -231,16 +231,171 @@ test("新規登録して、作品を投稿できる", async ({ page }) => {
     expect((await message.boundingBox()).y).toBeGreaterThan(64); // ヘッダーのボタンと重ならない
 
     await page.goto("/portfolios/create");
-    await page.getByPlaceholder("作品のタイトル名").fill("わたしの作品");
-    await page.getByPlaceholder("このサービスの具体的な説明").fill("はじめての作品です");
-    await page.getByPlaceholder("デプロイしているサービスのURL").fill("http://127.0.0.1:1/"); // 外のサイトにはつながない
-    await page.getByPlaceholder("タグを選択").click();
+    await page.getByLabel("作品タイトル").fill("わたしの作品");
+    await page.getByLabel("作品説明").fill("はじめての作品です");
+    await page.getByLabel("サービスURL").fill("http://127.0.0.1:1/"); // 外のサイトにはつながない
+    await page.getByLabel("タグ").click();
     await page.getByRole("button", { name: "Laravel", exact: true }).click();
     await page.getByRole("button", { name: "投稿", exact: true }).click();
 
     await expect(page.getByText("ポートフォリオを作成しました")).toBeVisible();
     await page.getByRole("button", { name: "検索", exact: true }).click();
     await expect(page.getByText("検索結果：14件")).toBeVisible();
+});
+
+test("必須の項目が入るまで投稿できず、断られたときは直す欄まで動く", async ({ page }) => {
+    await login(page, "owner");
+    await page.goto("/portfolios/create");
+    const title = page.getByLabel("作品タイトル");
+    const tags = page.getByLabel("タグ");
+    const repository = page.getByLabel("このサービスのリポジトリURL（任意）");
+    const submit = page.locator("form button[type=submit]");
+
+    await expect(submit).toBeDisabled();
+    await title.fill("わたしの作品");
+    await page.getByLabel("作品説明").fill("   "); // 空白だけでは、入力したことにならない
+    await page.getByLabel("サービスURL").fill("http://127.0.0.1:1/");
+    await expect(submit).toBeDisabled();
+    await page.getByLabel("作品説明").fill("説明");
+    await tags.click();
+    await page.getByRole("button", { name: "PHP", exact: true }).click();
+    await expect(submit).toBeEnabled();
+    await page.getByRole("heading", { name: "新規ポートフォリオ作成" }).click(); // 候補を閉じる
+
+    // サーバーで断られたとき。送っている間は、ボタンの文字が変わる
+    await repository.fill("https://example.com/" + "a".repeat(255));
+    await page.route("**/portfolios", async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        await route.continue();
+    });
+    await submit.click();
+    await expect(submit).toHaveText("投稿中…");
+    await expect(repository).toBeFocused();
+    await expect(repository).toHaveAccessibleDescription("リポジトリURL は 255 文字以下で入力してください。");
+    await expect(submit).toHaveText("投稿");
+});
+
+test("編集の画面で、選んであるタグは候補に出ず、すべて外すと更新できない", async ({ page }) => {
+    await login(page, "owner");
+    await page.goto("/portfolios/5/edit");
+    const submit = page.getByRole("button", { name: "更新", exact: true });
+    const option = page.getByRole("button", { name: "PHP", exact: true });
+    await expect(submit).toBeEnabled();
+
+    await page.getByLabel("タグ").click();
+    await expect(page.getByRole("button", { name: "Ruby", exact: true })).toBeVisible();
+    await expect(option).toHaveCount(0);
+
+    await page.getByRole("button", { name: "PHPを外す" }).click();
+    await page.getByLabel("タグ").click();
+    await expect(option).toBeVisible();
+    await expect(submit).toBeDisabled();
+});
+
+test("タグはEnterで選べて投稿されず、通信できないときは理由が出る", async ({ page }) => {
+    await login(page, "owner");
+    await page.goto("/portfolios/create");
+    const submit = page.locator("form button[type=submit]");
+    await page.getByLabel("作品タイトル").fill("わたしの作品");
+    await page.getByLabel("作品説明").fill("説明");
+    await page.getByLabel("サービスURL").fill("http://127.0.0.1:1/");
+    let sent = 0;
+    await page.route("**/portfolios", (route) => {
+        sent++;
+        return route.abort();
+    });
+
+    for (const name of ["PHP", "Ruby"]) {
+        await page.getByLabel("タグ").fill(name.toLowerCase());
+        await expect(page.getByRole("button", { name, exact: true })).toBeVisible();
+        await page.keyboard.press("Enter");
+        await expect(page.getByRole("button", { name: `${name}を外す` })).toBeVisible();
+    }
+    // 候補は、Escキーか、ほかの欄へ移ると閉じる
+    const option = page.getByRole("button", { name: "Python", exact: true });
+    const description = page.getByLabel("作品説明");
+    for (const close of [() => page.keyboard.press("Escape"), () => description.focus()]) {
+        await description.focus();
+        await page.getByLabel("タグ").focus();
+        await expect(option).toBeVisible();
+        await close();
+        await expect(option).toHaveCount(0);
+    }
+    await page.getByLabel("タグ").focus();
+    await page.keyboard.press("Enter"); // 何も入れずにEnterを押しても、投稿しない
+    expect(sent).toBe(0);
+    await page.keyboard.press("Escape"); // 候補がボタンに重なるため閉じる
+
+    await submit.click();
+    await expect(page.getByRole("alert")).toContainText("通信できませんでした");
+    expect(sent).toBe(1);
+    await expect(submit).toBeEnabled();
+    await expect(page.getByLabel("作品タイトル")).toHaveValue("わたしの作品");
+});
+
+test("書きかけで離れようとすると確かめ、何も変えていなければ確かめない", async ({ page }) => {
+    await login(page, "owner");
+    const dialog = page.getByRole("dialog", { name: "入力した内容が保存されていません" });
+    const stay = dialog.getByRole("button", { name: "入力を続ける" });
+    const leave = dialog.getByRole("button", { name: "移動する" });
+    const back = page.getByRole("link", { name: "一覧に戻る" });
+    const title = page.getByLabel("作品タイトル");
+    const open = async () => {
+        await page.goto("/portfolios");
+        await page.getByRole("link", { name: "投稿", exact: true }).click();
+        await page.waitForURL("**/portfolios/create");
+    };
+
+    // 何も変えていないとき
+    await open();
+    await back.click();
+    await expect(page).toHaveURL(/\/portfolios$/);
+
+    // リンクで離れるとき
+    await open();
+    await title.fill("書きかけ");
+    await back.click();
+    await expect(stay).toBeFocused();
+    await stay.click();
+    await expect(dialog).toHaveCount(0);
+    await expect(title).toHaveValue("書きかけ");
+    await back.click();
+    await leave.click();
+    await expect(page).toHaveURL(/\/portfolios$/);
+
+    // ブラウザの「戻る」で離れるとき（続けて2回押しても、入力は残る）
+    await open();
+    await title.click();
+    await page.keyboard.type("書きかけ2");
+    for (let i = 0; i < 2; i++) {
+        await page.goBack();
+        await stay.click();
+        await expect(title).toHaveValue("書きかけ2");
+    }
+    await page.goBack();
+    await leave.click();
+    await expect(page).toHaveURL(/\/portfolios$/);
+    await expect(page.getByRole("heading", { name: "見本の作品" }).or(page.getByText("見本の作品1", { exact: true })).first()).toBeVisible();
+
+    // 書いた文を消して元に戻したときは、「戻る」1回で確かめずに戻る
+    await open();
+    await title.click();
+    await page.keyboard.type("a");
+    await page.keyboard.press("Backspace");
+    await page.goBack();
+    await expect(page).toHaveURL(/\/portfolios$/);
+    await expect(dialog).toHaveCount(0);
+
+    // タブを読み込み直すときは、ブラウザが確かめる
+    await open();
+    await title.click();
+    await page.keyboard.type("書きかけ3");
+    const asked = page.waitForEvent("dialog");
+    const reload = page.reload().catch(() => {});
+    const browserDialog = await asked;
+    expect(browserDialog.type()).toBe("beforeunload");
+    await browserDialog.accept();
+    await reload;
 });
 
 test("作品の画像を選ぶと確認でき、外したり、保存できない理由を見たりできる", async ({ page }) => {

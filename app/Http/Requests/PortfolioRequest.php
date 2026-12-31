@@ -59,9 +59,22 @@ class PortfolioRequest extends FormRequest
         ];
     }
 
+    // エラーの文に出す、欄の名前
+    public function attributes(): array
+    {
+        return [
+            'title' => '作品タイトル',
+            'description' => '作品説明',
+            'service_url' => 'サービスURL',
+            'repository_url' => 'リポジトリURL',
+            'tags' => 'タグ',
+        ];
+    }
+
     public function messages(): array
     {
         return [
+            'url' => ':attribute は、https:// から始まる正しいURLを入力してください。',
             'image.max' => '2MBまでの画像を選んでください',
             'image.*' => 'JPEG・PNGの画像（2MBまで）を選んでください',
         ];
