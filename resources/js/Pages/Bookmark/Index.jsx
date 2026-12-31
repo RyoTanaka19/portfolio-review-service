@@ -26,11 +26,9 @@ export default function Index({ portfolios: initialPortfolios = [], auth }) {
         <AppLayout>
             <Head title="お気に入り" />
             <div className="min-h-screen">
-                <header className="px-8 py-6 bg-white shadow flex justify-center">
-                    <h1 className="text-3xl font-bold text-yellow-500">
-                        お気に入り一覧
-                    </h1>
-                </header>
+                <h1 className="px-4 pt-8 text-3xl font-bold text-center text-yellow-500">
+                    お気に入り一覧
+                </h1>
 
                 {/* フラッシュメッセージ */}
                 <FlashMessage
