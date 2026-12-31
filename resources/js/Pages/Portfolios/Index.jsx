@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Head, Link, router } from "@inertiajs/react";
+import { Head, Link, router, usePage } from "@inertiajs/react";
 import AppLayout from "@/Layouts/AppLayout";
 import axios from "axios";
 import BookmarkButton from "@/Components/Bookmark/BookmarkButton";
@@ -7,7 +7,15 @@ import PortfolioSearch from "@/Pages/Portfolios/Partials/PortfolioSearch";
 import FlashMessage from "@/Components/FlashMessage/FlashMessage";
 import Pagination from "@/Components/Pagination/Pagination";
 
-export default function Index({ portfolios, auth, allTags = [], flash = {} }) {
+export default function Index({
+    portfolios,
+    filters = {},
+    auth,
+    allTags = [],
+    flash = {},
+}) {
+    // 検索ボタンを押したあとの画面かどうか
+    const searched = usePage().url.startsWith("/portfolios/search");
     const [portfolioList, setPortfolioList] = useState(portfolios.data || []);
     const [pagination, setPagination] = useState({
         current_page: portfolios.current_page || 1,
@@ -15,7 +23,7 @@ export default function Index({ portfolios, auth, allTags = [], flash = {} }) {
         next_page_url: portfolios.next_page_url || null,
         prev_page_url: portfolios.prev_page_url || null,
         total: portfolios.total || 0,
-        filters: {},
+        filters, // 検索したあとに読み込み直しても、条件を残す
     });
 
     const [flashMessage, setFlashMessage] = useState({
@@ -46,12 +54,8 @@ export default function Index({ portfolios, auth, allTags = [], flash = {} }) {
     const fetchPage = (page) => {
         if (!page) return;
         // 検索したあとは、絞り込んだままページを移る
-        const filters = pagination.filters || {};
-        const path =
-            filters.user_name || filters.tag
-                ? "/portfolios/search"
-                : "/portfolios";
-        router.get(path, { ...filters, page }, {
+        const path = searched ? "/portfolios/search" : "/portfolios";
+        router.get(path, { ...pagination.filters, page }, {
             preserveState: true,
             onSuccess: (pageData) => {
                 const props = pageData.props.portfolios;
@@ -90,6 +94,7 @@ export default function Index({ portfolios, auth, allTags = [], flash = {} }) {
                         allTags={allTags}
                         filters={pagination.filters}
                         total={pagination.total}
+                        searched={searched}
                         setPortfolioList={setPortfolioList}
                         setPagination={setPagination}
                     />
