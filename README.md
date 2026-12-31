@@ -1,5 +1,7 @@
 # ポートフォリオレビューサービス
-## 
+
+[![tests](https://github.com/RyoTanaka19/portfolio-review-service/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/RyoTanaka19/portfolio-review-service/actions/workflows/tests.yml)
+
 ![ogp](https://github.com/user-attachments/assets/ccbf9d39-73c8-4a54-8ad7-e3a5053b1469)
 
 「ポートフォリオレビューサービス」は、ポートフォリオをレビューしあい、質を向上させるためのサービスです。

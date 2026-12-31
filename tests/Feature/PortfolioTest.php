@@ -1,0 +1,119 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Portfolio;
+use App\Models\User;
+use App\Services\OgImageFetcher;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
+use Tests\TestCase;
+
+/**
+ * 作品の投稿・編集・削除・検索
+ */
+class PortfolioTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $owner;
+
+    private User $other;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->mock(OgImageFetcher::class)->allows('fetch')->andReturnNull(); // 外のサイトにはつながない
+        [$this->owner, $this->other] = User::factory()->count(2)->create();
+    }
+
+    private function input(array $override = []): array
+    {
+        return [...['title' => '読書メモ', 'description' => '本の感想を残す', 'service_url' => 'https://example.com/', 'tags' => ['PHP', 'React']], ...$override];
+    }
+
+    private function postAs(User $user, array $override = []): Portfolio
+    {
+        $this->actingAs($user)->post('/portfolios', $this->input($override))->assertRedirect('/portfolios');
+
+        return Portfolio::latest('id')->first();
+    }
+
+    public function test_guest_can_view_but_cannot_post(): void
+    {
+        $this->get('/portfolios')->assertOk();
+        $this->get('/portfolios/create')->assertRedirect('/login');
+        $this->post('/portfolios', $this->input())->assertRedirect('/login');
+
+        $this->assertDatabaseCount('portfolios', 0);
+    }
+
+    public function test_user_can_post_with_tags(): void
+    {
+        $portfolio = $this->postAs($this->owner);
+
+        $this->assertSame($this->owner->id, $portfolio->user_id);
+        $this->assertEqualsCanonicalizing(['PHP', 'React'], $portfolio->tags->pluck('name')->all());
+    }
+
+    public function test_required_items_are_checked(): void
+    {
+        $this->actingAs($this->owner)
+            ->post('/portfolios', ['title' => '', 'description' => '', 'service_url' => 'URLではない', 'tags' => []])
+            ->assertSessionHasErrors(['title', 'description', 'service_url', 'tags']);
+
+        $this->assertDatabaseCount('portfolios', 0);
+    }
+
+    public function test_owner_can_edit_and_delete(): void
+    {
+        $portfolio = $this->postAs($this->owner);
+
+        $this->get("/portfolios/{$portfolio->id}/edit")->assertOk();
+        $this->put("/portfolios/{$portfolio->id}", $this->input(['title' => '新しい名前', 'tags' => ['Laravel']]))
+            ->assertRedirect('/portfolios');
+        $this->assertSame('新しい名前', $portfolio->fresh()->title);
+        $this->assertSame(['Laravel'], $portfolio->fresh()->tags->pluck('name')->all());
+
+        $this->deleteJson("/portfolio/{$portfolio->id}")->assertOk();
+        $this->assertDatabaseCount('portfolios', 0);
+    }
+
+    public function test_other_user_cannot_edit_or_delete(): void
+    {
+        $portfolio = $this->postAs($this->owner);
+        $this->actingAs($this->other);
+
+        $this->get("/portfolios/{$portfolio->id}/edit")->assertForbidden();
+        $this->put("/portfolios/{$portfolio->id}", $this->input(['title' => '書き換え']))->assertForbidden();
+        $this->deleteJson("/portfolio/{$portfolio->id}")->assertForbidden();
+
+        $this->assertSame('読書メモ', $portfolio->fresh()->title);
+    }
+
+    public function test_search_by_tag_and_user_name(): void
+    {
+        $this->owner->update(['name' => '山田花子']);
+        $this->other->update(['name' => '佐藤次郎']);
+        $this->postAs($this->owner, ['title' => '山田の作品', 'tags' => ['PHP']]);
+        $this->postAs($this->other, ['title' => '佐藤の作品', 'tags' => ['Ruby']]);
+
+        $titles = fn (array $query) => collect($this->get('/portfolios/search?'.http_build_query($query))
+            ->assertOk()->viewData('page')['props']['portfolios']['data'])->pluck('title')->all();
+
+        $this->assertSame(['山田の作品'], $titles(['tag' => 'PHP']));
+        $this->assertSame(['佐藤の作品'], $titles(['user_name' => '佐藤']));
+        $this->assertSame([], $titles(['tag' => 'PHP', 'user_name' => '佐藤']));
+        $this->assertCount(2, $titles([]));
+    }
+
+    public function test_list_shows_ten_per_page(): void
+    {
+        for ($i = 0; $i < 11; $i++) {
+            Portfolio::create([...collect($this->input())->except('tags')->all(), 'user_id' => $this->owner->id]);
+        }
+
+        $this->get('/portfolios')->assertInertia(fn (Assert $page) => $page->has('portfolios.data', 10)->where('portfolios.total', 11));
+        $this->get('/portfolios?page=2')->assertInertia(fn (Assert $page) => $page->has('portfolios.data', 1));
+    }
+}
