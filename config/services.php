@@ -40,4 +40,16 @@ return [
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),
         'redirect' => env('GOOGLE_REDIRECT_URI'),
     ],
+
+    // Claude API（AI相談に使う）
+    // API キーは .env / Render の環境変数にだけ置き、コードには書かない
+    'anthropic' => [
+        'key' => env('ANTHROPIC_API_KEY'),
+        'model' => env('ANTHROPIC_MODEL', 'claude-sonnet-5-6'),
+        // 返事を待つ最大の秒数
+        'timeout' => (float) env('ANTHROPIC_TIMEOUT', 50),
+        // 1日に使える回数（料金が増えすぎないようにするため）
+        'daily_limit_per_user' => (int) env('ADVICE_DAILY_LIMIT_PER_USER', 3),
+        'daily_limit_total' => (int) env('ADVICE_DAILY_LIMIT_TOTAL', 30),
+    ],
 ];

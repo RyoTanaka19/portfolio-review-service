@@ -7,29 +7,49 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Advice;
 use Inertia\Inertia;
+use App\Services\AdviceDailyLimit;
+use App\Services\AIAdviceException;
 use App\Services\AIAdviceService;
 use Illuminate\Validation\ValidationException;
 
 class AdviceController extends Controller
 {
     // 新しいアドバイス作成フォームを表示
-    public function create()
+    public function create(AdviceDailyLimit $dailyLimit)
     {
-        return Inertia::render('Advices/Create');
+        return Inertia::render('Advices/Create', [
+            'remaining' => $dailyLimit->remaining(Auth::id()), // 今日あと何回使えるか
+        ]);
     }
 
     // 新しいアドバイスを保存
-    public function store(Request $request, AIAdviceService $aiService)
+    public function store(Request $request, AIAdviceService $aiService, AdviceDailyLimit $dailyLimit)
     {
         try {
-            // リクエストデータのバリデーション
+            // 文字数の上限は、画面（Advices/Create.jsx）の LIMITS と合わせる
             $validated = $request->validate([
-                'service_name' => 'required|string|max:255',
-                'description' => 'required|string',
-                'target_users' => 'required|string',
-                'service_issues' => 'required|string',
+                'service_name' => 'required|string|max:100',
+                'description' => 'required|string|max:1000',
+                'target_users' => 'required|string|max:200',
+                'service_issues' => 'required|string|max:1000',
             ]);
+        } catch (ValidationException $e) {
+            // バリデーションエラーが発生した場合
+            return response()->json([
+                'errors' => $e->errors(), // エラーの詳細を返す
+            ], 422);
+        }
 
+        // 今日の1回分を確保する（上限なら AI を呼ばない）
+        $reserved = $dailyLimit->reserve(Auth::id());
+        if ($reserved === null) {
+            return response()->json([
+                'error' => '今日の回数の上限になりました。明日またお試しください。',
+                'remaining' => 0,
+            ], 429);
+        }
+
+        try {
             // サービスクラスを使ってAIからアドバイスを生成
             $adviceText = $aiService->generateAdvice($validated);
 
@@ -42,25 +62,27 @@ class AdviceController extends Controller
                 'service_issues' => $validated['service_issues'],
                 'ai_advice' => $adviceText, // 生成されたAIアドバイス
             ]);
+        } catch (\Throwable $e) {
+            // 失敗したときは履歴に残さず、回数にも数えない
+            $dailyLimit->release($reserved);
 
-            // 成功レスポンス
-            return response()->json([
-                'advice' => $adviceText, // 生成されたアドバイス
-                'flashMessage' => 'AIからのアドバイスをもらいました', // 成功メッセージ
-            ]);
+            // AI の失敗は AIAdviceService が記録済み
+            if (! $e instanceof AIAdviceException) {
+                Log::error('AI相談の保存に失敗しました', ['exception' => $e::class]);
+            }
 
-        } catch (ValidationException $e) {
-            // バリデーションエラーが発生した場合
             return response()->json([
-                'errors' => $e->errors(), // エラーの詳細を返す
-            ], 422);
-        } catch (\Exception $e) {
-            // 予期しないエラー（AI API接続など）
-            Log::error('AI API Exception: ' . $e->getMessage()); // エラーログを記録
-            return response()->json([
-                'error' => 'AI APIへの接続で例外が発生しました', // エラーメッセージ
-            ], 500);
+                'error' => 'うまく答えられませんでした。時間をおいて、もう一度お試しください。',
+                'remaining' => $dailyLimit->remaining(Auth::id()),
+            ], 503);
         }
+
+        // 成功レスポンス
+        return response()->json([
+            'advice' => $adviceText, // 生成されたアドバイス
+            'flashMessage' => 'AIからのアドバイスをもらいました', // 成功メッセージ
+            'remaining' => $dailyLimit->remaining(Auth::id()),
+        ]);
     }
 
     // ユーザーが作成したアドバイスを一覧表示
