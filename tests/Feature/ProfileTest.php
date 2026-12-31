@@ -32,9 +32,8 @@ class ProfileTest extends TestCase
                 'email' => 'test@example.com',
             ]);
 
-        $response
-            ->assertSessionHasNoErrors()
-            ->assertRedirect('/profile');
+        // 画面を移動せずに更新するため、結果は JSON で返る
+        $response->assertOk()->assertJson(['success' => true]);
 
         $user->refresh();
 
@@ -54,9 +53,8 @@ class ProfileTest extends TestCase
                 'email' => $user->email,
             ]);
 
-        $response
-            ->assertSessionHasNoErrors()
-            ->assertRedirect('/profile');
+        // 画面を移動せずに更新するため、結果は JSON で返る
+        $response->assertOk()->assertJson(['success' => true]);
 
         $this->assertNotNull($user->refresh()->email_verified_at);
     }

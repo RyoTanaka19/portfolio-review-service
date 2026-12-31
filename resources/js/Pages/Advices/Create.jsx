@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { InertiaLink } from "@inertiajs/inertia-react";
+import { Link } from "@inertiajs/react";
 import AppLayout from "@/Layouts/AppLayout";
 import FlashMessage from "@/Components/FlashMessage/FlashMessage";
 
@@ -200,12 +200,12 @@ export default function Create() {
                     )}
 
                     <div className="mt-6 text-center">
-                        <InertiaLink
+                        <Link
                             href="/advices"
                             className="text-green-500 hover:underline font-semibold"
                         >
                             過去のアドバイス一覧を見る
-                        </InertiaLink>
+                        </Link>
                     </div>
                 </div>
             </div>

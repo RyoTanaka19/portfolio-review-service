@@ -1,6 +1,5 @@
 import React, { useState } from "react";
-import { Link } from "@inertiajs/react";
-import { Inertia } from "@inertiajs/inertia";
+import { Link, router } from "@inertiajs/react";
 import AppLayout from "@/Layouts/AppLayout";
 import axios from "axios";
 import BookmarkButton from "@/Components/Bookmark/BookmarkButton";
@@ -44,7 +43,7 @@ export default function Index({ portfolios, auth, allTags = [], flash = {} }) {
 
     const fetchPage = (page) => {
         if (!page) return;
-        Inertia.get(`/portfolios?page=${page}`, pagination.filters || {}, {
+        router.get(`/portfolios?page=${page}`, pagination.filters || {}, {
             preserveState: true,
             onSuccess: (pageData) => {
                 const props = pageData.props.portfolios;

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Inertia } from "@inertiajs/inertia";
+import { router } from "@inertiajs/react";
 import UserAutocomplete from "@/Components/AutoComplete/UserAutoComplete";
 
 export default function PortfolioSearch({
@@ -18,7 +18,7 @@ export default function PortfolioSearch({
     const handleSearch = () => {
         setSearching(true); // 検索中に設定
 
-        Inertia.get(
+        router.get(
             route("portfolios.search"),
             { user_name: userNameFilter, tag: tagFilter },
             {

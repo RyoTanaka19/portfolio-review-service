@@ -24,9 +24,8 @@ class PasswordUpdateTest extends TestCase
                 'password_confirmation' => 'new-password',
             ]);
 
-        $response
-            ->assertSessionHasNoErrors()
-            ->assertRedirect('/profile');
+        // 画面を移動せずに更新するため、結果は JSON で返る
+        $response->assertOk()->assertJson(['success' => true]);
 
         $this->assertTrue(Hash::check('new-password', $user->refresh()->password));
     }
@@ -44,8 +43,7 @@ class PasswordUpdateTest extends TestCase
                 'password_confirmation' => 'new-password',
             ]);
 
-        $response
-            ->assertSessionHasErrors('current_password')
-            ->assertRedirect('/profile');
+        $response->assertUnprocessable()->assertJsonValidationErrors('current_password');
+        $this->assertTrue(Hash::check('password', $user->refresh()->password));
     }
 }
