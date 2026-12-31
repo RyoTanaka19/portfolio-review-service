@@ -10,6 +10,7 @@ use App\Notifications\ReviewUpdated;
 use App\Notifications\ReviewChecked;
 use Inertia\Inertia;
 use App\Helpers\ReviewHelper;
+use Illuminate\Database\UniqueConstraintViolationException;
 
 class ReviewController extends Controller
 {
@@ -18,6 +19,19 @@ class ReviewController extends Controller
      */
     public function store(Request $request, Portfolio $portfolio)
     {
+        // 自分の作品にはレビューできない（自分で点数を上げられないようにするため）
+        if ($portfolio->user_id === $request->user()->id) {
+            return response()->json([
+                'success' => false,
+                'message' => '自分の作品にはレビューできません',
+            ], 403);
+        }
+
+        // レビューは1人1作品につき1回
+        if ($portfolio->reviews()->where('user_id', $request->user()->id)->exists()) {
+            return $this->alreadyReviewed();
+        }
+
         try {
             // バリデーション
             $validated = $request->validate([
@@ -63,15 +77,9 @@ class ReviewController extends Controller
                 'user_focus' => $validated['user_focus'],
             ]);
 
-            // コメントがある場合、通知を送信
+            // コメントがある場合、作品の投稿者に通知
             if (!empty($review->comment)) {
-                $portfolioOwner = $portfolio->user;
-                $portfolioOwner->notify(new ReviewCreated($review));
-
-                // 自分以外のユーザーには通知
-                if ($review->user->id !== $portfolioOwner->id) {
-                    $review->user->notify(new ReviewCreated($review));
-                }
+                $portfolio->user->notify(new ReviewCreated($review));
             }
 
             // ランキングキャッシュを削除
@@ -82,6 +90,9 @@ class ReviewController extends Controller
                 'message' => 'レビューしました！',
                 'review' => $review->load('user')
             ]);
+        } catch (UniqueConstraintViolationException $e) {
+            // ほぼ同時に2回送られたとき（データベースの決まりで2件目が止まる）
+            return $this->alreadyReviewed();
         } catch (\Throwable $e) {
             // エラー処理
             \Log::error('Review作成失敗: ' . $e->getMessage());
@@ -92,6 +103,17 @@ class ReviewController extends Controller
                 'error' => $e->getMessage()
             ], 500);
         }
+    }
+
+    /**
+     * すでにレビューしているときの返事
+     */
+    private function alreadyReviewed()
+    {
+        return response()->json([
+            'success' => false,
+            'message' => 'この作品にはレビュー済みです。内容は「編集」から書き直せます',
+        ], 409);
     }
 
     /**
@@ -207,15 +229,9 @@ class ReviewController extends Controller
                 'rating' => $rating,
             ]);
 
-            // コメントが変更された場合、通知を送信
+            // コメントが変更された場合、作品の投稿者に通知
             if (!empty($review->comment)) {
-                $portfolioOwner = $portfolio->user;
-                $portfolioOwner->notify(new ReviewUpdated($review, $oldComment));
-
-                // 自分以外のユーザーには通知
-                if ($review->user->id !== $portfolioOwner->id) {
-                    $review->user->notify(new ReviewUpdated($review, $oldComment));
-                }
+                $portfolio->user->notify(new ReviewUpdated($review, $oldComment));
             }
 
             // ランキングキャッシュを削除
@@ -244,6 +260,15 @@ class ReviewController extends Controller
     public function checkReview(Review $review)
     {
         $user = auth()->user();
+
+        // 確認済みにできるのは、作品の投稿者だけ
+        if ($review->portfolio->user_id !== $user->id) {
+            return response()->json([
+                'success' => false,
+                'message' => '権限がありません',
+            ], 403);
+        }
+
         $wasChecked = $review->checked;
 
         // 確認ステータスを切り替え

@@ -4,6 +4,7 @@ import axios from "axios";
 export default function ReviewList({
     reviews,
     auth,
+    isOwner, // 自分の作品か（確認済みにできるのは投稿者だけ）
     portfolioId,
     onToggleChecked,
     onDeleted,
@@ -83,8 +84,17 @@ export default function ReviewList({
                                     )}
                             </div>
 
-                            <div className="flex items-center gap-2">
-                                {review.comment && (
+                            <p className="text-gray-600">
+                                {review.comment
+                                    ? review.comment
+                                    : `${
+                                          review.user?.name || "不明"
+                                      }さんがレビューしました`}
+                            </p>
+
+                            {/* 投稿者には切り替えのチェック、ほかの人には確認済みの印だけを出す */}
+                            {review.comment && isOwner && (
+                                <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer self-start">
                                     <input
                                         type="checkbox"
                                         checked={review.checked}
@@ -92,15 +102,14 @@ export default function ReviewList({
                                             toggleReviewChecked(review)
                                         }
                                     />
-                                )}
-                                <p className="text-gray-600">
-                                    {review.comment
-                                        ? review.comment
-                                        : `${
-                                              review.user?.name || "不明"
-                                          }さんがレビューしました`}
+                                    確認済みにする
+                                </label>
+                            )}
+                            {review.comment && !isOwner && review.checked && (
+                                <p className="text-sm text-green-700">
+                                    ✓ 作成者が確認済み
                                 </p>
-                            </div>
+                            )}
                         </div>
                     );
                 })}
