@@ -78,7 +78,7 @@ class PortfolioActivityTest extends TestCase
         $this->postJson($url)->assertUnauthorized();
 
         $this->actingAs($this->visitor);
-        $this->postJson($url)->assertOk();
+        $this->postJson($url)->assertOk()->assertJsonPath('message', 'お気に入りに追加しました');
         $this->postJson($url)->assertOk(); // 2回押しても1件
         $this->assertDatabaseCount('bookmarks', 1);
         $this->get('/bookmarks')->assertOk()->assertInertia(fn ($page) => $page->has('portfolios', 1));
@@ -88,7 +88,7 @@ class PortfolioActivityTest extends TestCase
         $this->deleteJson($url)->assertOk();
         $this->assertDatabaseCount('bookmarks', 1);
 
-        $this->actingAs($this->visitor)->deleteJson($url)->assertOk();
+        $this->actingAs($this->visitor)->deleteJson($url)->assertOk()->assertJsonPath('message', 'お気に入りから外しました');
         $this->assertDatabaseCount('bookmarks', 0);
     }
 

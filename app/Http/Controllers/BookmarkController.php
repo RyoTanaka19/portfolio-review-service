@@ -30,13 +30,13 @@ class BookmarkController extends Controller
             // 成功レスポンスを返す
             return response()->json([
                 'success' => true,
-                'message' => 'ブックマークしました',
+                'message' => 'お気に入りに追加しました',
             ]);
         } catch (\Exception $e) {
             // エラーレスポンスを返す
             return response()->json([
                 'success' => false,
-                'message' => 'ブックマークに失敗しました',
+                'message' => 'お気に入りに追加できませんでした',
             ], 500);
         }
     }
@@ -61,13 +61,13 @@ class BookmarkController extends Controller
             // 成功レスポンスを返す
             return response()->json([
                 'success' => true,
-                'message' => 'ブックマークを解除しました',
+                'message' => 'お気に入りから外しました',
             ]);
         } catch (\Exception $e) {
             // エラーレスポンスを返す
             return response()->json([
                 'success' => false,
-                'message' => 'ブックマーク解除に失敗しました',
+                'message' => 'お気に入りから外せませんでした',
             ], 500);
         }
     }

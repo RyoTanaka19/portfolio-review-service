@@ -80,11 +80,12 @@ export default function Index({ portfolios, auth, allTags = [], flash = {} }) {
                     }
                 />
 
+                <h1 className="px-4 pt-8 pb-6 text-3xl font-bold text-center text-purple-400">
+                    ポートフォリオ一覧
+                </h1>
+
                 {/* 検索フォーム */}
-                <div className="px-4 py-6 bg-white shadow mb-6">
-                    <h1 className="text-2xl font-bold mb-4 text-center text-purple-400">
-                        ポートフォリオ一覧
-                    </h1>
+                <div className="mx-4 max-w-4xl rounded-lg bg-white px-4 py-6 shadow lg:mx-auto">
                     <PortfolioSearch
                         allTags={allTags}
                         filters={pagination.filters}
