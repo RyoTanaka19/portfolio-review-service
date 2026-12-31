@@ -89,7 +89,6 @@ test("開けないサイトではお詫びの画面が出て、公開終了の�
     await login(page, "owner");
     await page.goto("/portfolio/12/visit");
     await expect(page.getByRole("heading", { name: "このサービスを開けませんでした" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "それでもサイトを開く" })).toBeVisible();
 
     await page.getByRole("link", { name: "編集画面" }).click();
     await page.getByLabel("このサービスの公開は終了しました").check();
@@ -102,7 +101,6 @@ test("開けないサイトではお詫びの画面が出て、公開終了の�
 
     await page.goto("/portfolio/12/visit");
     await expect(page.getByRole("heading", { name: "このサービスは公開を終了しました" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "それでもサイトを開く" })).toHaveCount(0);
 });
 
 test("ランキングにレビューの件数が出る", async ({ page }) => {

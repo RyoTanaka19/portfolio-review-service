@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Portfolio;
 use App\Models\Access;
 use App\Services\SiteChecker;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 
@@ -14,12 +13,11 @@ class AccessController extends Controller
     /**
      * 作品のサイトへ移る（開けないときは、お詫びの画面を出す）
      */
-    public function track(Request $request, SiteChecker $site, $portfolioId)
+    public function track(SiteChecker $site, $portfolioId)
     {
         $portfolio = Portfolio::findOrFail($portfolioId);
 
-        // 「それでもサイトを開く」を押したときは、確かめずに移る
-        if ($portfolio->service_closed || (! $request->boolean('open') && $site->isGone($portfolio->service_url))) {
+        if ($portfolio->service_closed || $site->isGone($portfolio->service_url)) {
             return Inertia::render('Portfolios/ServiceUnavailable', [
                 'portfolio' => $portfolio->only(['id', 'title', 'service_closed']),
                 'isOwner' => $portfolio->user_id === Auth::id(),
