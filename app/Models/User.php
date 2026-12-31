@@ -20,9 +20,13 @@ class User extends Authenticatable
         'profile_image'
     ];
 
+    // 画面に渡すデータに含めないもの（ほかの人のページの裏側からも読めてしまうため）
+    // 本人にメールアドレスを見せる画面では、makeVisible('email') で個別に出す
     protected $hidden = [
         'password',
         'remember_token',
+        'email',
+        'social_id',
     ];
 
     protected $casts = [
