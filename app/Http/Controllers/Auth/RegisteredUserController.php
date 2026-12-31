@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\LoginReturn;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,8 +24,10 @@ class RegisteredUserController extends Controller
     /**
      * 新規登録ページを表示
      */
-    public function create(): Response
+    public function create(Request $request): Response
     {
+        LoginReturn::remember($request->integer('portfolio'));
+
         // Inertiaを使ってフロントの Auth/Register ページを返す
         return Inertia::render('Auth/Register');
     }
@@ -58,8 +61,8 @@ class RegisteredUserController extends Controller
         // 作成したユーザーをそのままログイン状態にする
         Auth::login($user);
 
-        // 登録完了後、ポートフォリオ一覧にリダイレクト + フラッシュメッセージ
-        return redirect(route('portfolios.index', absolute: false))
+        // 登録完了後、見ていた作品か、ポートフォリオ一覧にリダイレクト + フラッシュメッセージ
+        return LoginReturn::redirect()
             ->with('flash', ['success' => '新規登録が完了しました']);
     }
 }

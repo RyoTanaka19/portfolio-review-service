@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import axios from "axios";
+import LeaveGuard from "@/Components/LeaveGuard";
 
 export default function ReviewForm({
     portfolio,
@@ -26,26 +27,27 @@ export default function ReviewForm({
         setErrors({});
     }, [initialData]);
 
-    // 総合評価を自動計算
-    const rating =
-        [technical, usability, design, userFocus]
-            .filter((v) => v !== null)
-            .reduce((sum, v) => sum + v, 0) /
-        ([technical, usability, design, userFocus].filter((v) => v !== null)
-            .length || 1);
+    // 総合評価を自動計算（1つも選んでいなければ null。選ぶまで送信できない）
+    const scores = [technical, usability, design, userFocus].filter(
+        (v) => v !== null
+    );
+    const rating = scores.length
+        ? scores.reduce((sum, v) => sum + v, 0) / scores.length
+        : null;
+
+    // 書きかけか（書きかけなら、画面を離れる前に確かめる）
+    const dirty =
+        comment !== (initialData?.comment || "") ||
+        technical !== (initialData?.technical ?? null) ||
+        usability !== (initialData?.usability ?? null) ||
+        design !== (initialData?.design ?? null) ||
+        userFocus !== (initialData?.user_focus ?? null);
+    const sendingRef = useRef(false); // 送信しても画面は移らないため、いつも false
 
     const submitReview = async (e) => {
         e.preventDefault();
         setLoading(true);
         setErrors({});
-
-        if (
-            [technical, usability, design, userFocus].every((v) => v === null)
-        ) {
-            setErrors({ general: "いずれかの評価を入力してください" });
-            setLoading(false);
-            return;
-        }
 
         try {
             let response;
@@ -111,31 +113,9 @@ export default function ReviewForm({
 
     return (
         <form onSubmit={submitReview} className="space-y-4">
-            <div>
-                <label>総合評価 (自動計算)</label>
-                <input
-                    type="text"
-                    value={rating ? rating.toFixed(1) : ""}
-                    readOnly
-                    className="w-full border px-3 py-2 bg-gray-100 rounded"
-                />
-            </div>
-
-            <div>
-                <label>コメント</label>
-                <textarea
-                    value={comment}
-                    onChange={(e) => setComment(e.target.value)}
-                    className="w-full border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"
-                />
-                {errors.comment && (
-                    <p className="text-red-500 mt-1">{errors.comment}</p>
-                )}
-                {errors.general && (
-                    <p className="text-red-500 mt-1">{errors.general}</p>
-                )}
-            </div>
-
+            <p className="font-semibold text-gray-700">
+                評価（1つ以上） <span className="text-red-600">*</span>
+            </p>
             <div className="grid grid-cols-2 gap-4">
                 {["技術力", "使いやすさ", "デザイン性", "ユーザー目線"].map(
                     (label, index) => {
@@ -159,8 +139,11 @@ export default function ReviewForm({
                         ];
                         return (
                             <div key={label}>
-                                <label>{label}</label>
+                                <label htmlFor={`review-${keys[index]}`}>
+                                    {label}
+                                </label>
                                 <select
+                                    id={`review-${keys[index]}`}
                                     value={stateValues[index] ?? ""}
                                     onChange={(e) =>
                                         stateSetters[index](
@@ -179,7 +162,7 @@ export default function ReviewForm({
                                     ))}
                                 </select>
                                 {errors[keys[index]] && (
-                                    <p className="text-red-500 mt-1">
+                                    <p className="text-red-600 mt-1">
                                         {errors[keys[index]]}
                                     </p>
                                 )}
@@ -189,17 +172,47 @@ export default function ReviewForm({
                 )}
             </div>
 
+            <div>
+                <label htmlFor="review-rating">総合評価 (自動計算)</label>
+                <input
+                    id="review-rating"
+                    type="text"
+                    value={rating ? rating.toFixed(1) : ""}
+                    readOnly
+                    className="w-full border px-3 py-2 bg-gray-100 rounded"
+                />
+            </div>
+
+            <div>
+                <label htmlFor="review-comment">コメント</label>
+                <textarea
+                    id="review-comment"
+                    value={comment}
+                    onChange={(e) => setComment(e.target.value)}
+                    className="w-full border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"
+                />
+                {errors.comment && (
+                    <p className="text-red-600 mt-1">{errors.comment}</p>
+                )}
+            </div>
+
+            {errors.general && (
+                <p role="alert" className="text-red-600">
+                    {errors.general}
+                </p>
+            )}
+
             <div className="flex gap-2">
                 <button
                     type="submit"
-                    disabled={loading}
-                    className="px-6 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 disabled:opacity-50"
+                    disabled={loading || rating === null}
+                    className="px-6 py-2 bg-blue-600 text-white rounded enabled:hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                     {loading
                         ? "送信中..."
                         : initialData?.id
                         ? "更新"
-                        : "レビュー"}
+                        : "レビューを投稿"}
                 </button>
 
                 {initialData?.id && onCancel && (
@@ -212,6 +225,7 @@ export default function ReviewForm({
                     </button>
                 )}
             </div>
+            <LeaveGuard dirty={dirty} sendingRef={sendingRef} />
         </form>
     );
 }
