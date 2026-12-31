@@ -17,7 +17,8 @@ class RegisterRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
-            'password' => ['required', 'min:6', 'confirmed'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'terms' => ['accepted'],
         ];
     }
 
@@ -28,6 +29,7 @@ class RegisterRequest extends FormRequest
             'email' => 'メールアドレス',
             'password' => 'パスワード',
             'password_confirmation' => 'パスワード（確認用）',
+            'terms' => '利用規約とプライバシーポリシー',
         ];
     }
 }

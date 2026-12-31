@@ -60,6 +60,6 @@ class RegisteredUserController extends Controller
 
         // 登録完了後、ポートフォリオ一覧にリダイレクト + フラッシュメッセージ
         return redirect(route('portfolios.index', absolute: false))
-            ->with('flash', ['success' => 'ユーザー登録が完了しました']);
+            ->with('flash', ['success' => '新規登録が完了しました']);
     }
 }

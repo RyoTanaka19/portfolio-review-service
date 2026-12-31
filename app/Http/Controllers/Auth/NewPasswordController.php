@@ -33,11 +33,11 @@ class NewPasswordController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
-        // バリデーション（パスワード最小6文字）
+        // バリデーション（パスワード最小8文字）
         $request->validate([
             'token' => 'required',
             'email' => 'required|email',
-            'password' => ['required', 'confirmed', Password::min(6)],
+            'password' => ['required', 'confirmed', Password::min(8)],
         ]);
 
         // パスワードリセット処理

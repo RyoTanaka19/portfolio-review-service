@@ -66,4 +66,17 @@ class PasswordUpdateTest extends TestCase
         $this->assertNotSame($token, $user->fresh()->remember_token);
         $this->assertSame([$other->id], DB::table('sessions')->pluck('user_id')->all());
     }
+
+    public function test_new_password_needs_eight_characters(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->put('/password', [
+            'current_password' => 'password',
+            'password' => '1234567',
+            'password_confirmation' => '1234567',
+        ])->assertUnprocessable()->assertJsonValidationErrors('password');
+
+        $this->assertTrue(Hash::check('password', $user->refresh()->password));
+    }
 }

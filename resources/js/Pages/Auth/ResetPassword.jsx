@@ -1,6 +1,7 @@
 import InputError from "@/Components/InputError";
 import InputLabel from "@/Components/InputLabel";
 import PrimaryButton from "@/Components/PrimaryButton";
+import PasswordInput from "@/Components/PasswordInput";
 import TextInput from "@/Components/TextInput";
 import AppLayout from "@/Layouts/AppLayout"; // GuestLayout → AppLayout
 import { Head, useForm } from "@inertiajs/react";
@@ -25,9 +26,9 @@ export default function ResetPassword({ token, email }) {
         <AppLayout>
             <Head title="パスワード再設定" />
 
-            <div className="flex min-h-screen items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-                <div className="w-full max-w-md space-y-8">
-                    <div className="bg-white shadow-md rounded-lg px-8 py-10">
+            <div className="auth-screen flex min-h-screen items-center justify-center bg-purple-50 py-12 px-4 sm:px-6 lg:px-8">
+                <div className="w-full max-w-md lg:max-w-xl space-y-8">
+                    <div className="auth-card bg-white shadow-md rounded-lg px-8 py-10 lg:px-12">
                         <h2 className="text-2xl font-bold text-center text-gray-900 mb-6">
                             パスワード再設定
                         </h2>
@@ -67,13 +68,12 @@ export default function ResetPassword({ token, email }) {
                                         </>
                                     }
                                 />
-                                <TextInput
+                                <PasswordInput
                                     id="password"
-                                    placeholder="パスワード(6文字以上)"
-                                    type="password"
+                                    placeholder="パスワード(8文字以上)"
                                     name="password"
                                     value={data.password}
-                                    className="mt-1 block w-full"
+                                    className="mt-1"
                                     autoComplete="new-password"
                                     isFocused={true}
                                     onChange={(e) =>
@@ -99,13 +99,13 @@ export default function ResetPassword({ token, email }) {
                                         </>
                                     }
                                 />
-                                <TextInput
-                                    type="password"
-                                    placeholder="パスワード(確認用)(6文字以上)"
+                                <PasswordInput
+                                    label="パスワード（確認用）"
+                                    placeholder="パスワード(確認用)(8文字以上)"
                                     id="password_confirmation"
                                     name="password_confirmation"
                                     value={data.password_confirmation}
-                                    className="mt-1 block w-full"
+                                    className="mt-1"
                                     autoComplete="new-password"
                                     onChange={(e) =>
                                         setData(

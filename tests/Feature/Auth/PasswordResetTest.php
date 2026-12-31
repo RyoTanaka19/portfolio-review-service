@@ -89,4 +89,16 @@ class PasswordResetTest extends TestCase
 
         $this->assertSame([$other->id], DB::table('sessions')->pluck('user_id')->all());
     }
+
+    public function test_reset_password_needs_eight_characters(): void
+    {
+        $user = User::factory()->create();
+
+        $this->post('/reset-password', [
+            'token' => Password::createToken($user),
+            'email' => $user->email,
+            'password' => '1234567',
+            'password_confirmation' => '1234567',
+        ])->assertSessionHasErrors(['password' => 'パスワード は 8 文字以上で入力してください。']);
+    }
 }

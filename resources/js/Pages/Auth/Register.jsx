@@ -1,6 +1,9 @@
+import Checkbox from "@/Components/Checkbox";
 import InputError from "@/Components/InputError";
 import InputLabel from "@/Components/InputLabel";
 import PrimaryButton from "@/Components/PrimaryButton";
+import TermsLinks from "@/Components/TermsLinks";
+import PasswordInput from "@/Components/PasswordInput";
 import TextInput from "@/Components/TextInput";
 import AppLayout from "@/Layouts/AppLayout";
 import { Head, Link, useForm } from "@inertiajs/react";
@@ -13,9 +16,18 @@ export default function Register({ status }) {
         email: "",
         password: "",
         password_confirmation: "",
+        terms: false,
     });
 
     const [flashMessage, setFlashMessage] = React.useState(status || "");
+
+    // 必須の項目がすべて入力されるまで、登録ボタンを押せないようにする
+    const canSubmit =
+        data.name.trim() !== "" &&
+        data.email.trim() !== "" &&
+        data.password !== "" &&
+        data.password_confirmation !== "" &&
+        data.terms;
 
     const submit = (e) => {
         e.preventDefault();
@@ -26,10 +38,10 @@ export default function Register({ status }) {
 
     return (
         <AppLayout>
-            <Head title="ユーザー登録" />
+            <Head title="新規登録" />
 
-            <div className="flex min-h-screen items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-                <div className="w-full max-w-md space-y-8">
+            <div className="auth-screen flex min-h-screen items-center justify-center bg-purple-50 py-12 px-4 sm:px-6 lg:px-8">
+                <div className="w-full max-w-md lg:max-w-xl space-y-8">
                     {/* フラッシュメッセージ */}
                     {flashMessage && (
                         <FlashMessage
@@ -39,9 +51,9 @@ export default function Register({ status }) {
                         />
                     )}
 
-                    <div className="bg-white shadow-md rounded-lg px-8 py-10">
+                    <div className="auth-card bg-white shadow-md rounded-lg px-8 py-10 lg:px-12">
                         <h2 className="text-2xl font-bold text-center text-green-500 mb-6">
-                            ユーザー登録
+                            新規登録
                         </h2>
 
                         <form onSubmit={submit} className="space-y-4">
@@ -120,15 +132,14 @@ export default function Register({ status }) {
                                         </>
                                     }
                                 />
-                                <TextInput
+                                <PasswordInput
                                     id="password"
-                                    type="password"
                                     name="password"
                                     value={data.password}
-                                    placeholder="パスワード（6文字以上）"
-                                    className="mt-1 block w-full"
+                                    placeholder="パスワード（8文字以上）"
+                                    className="mt-1"
                                     autoComplete="new-password"
-                                    minLength={6}
+                                    minLength={8}
                                     onChange={(e) =>
                                         setData("password", e.target.value)
                                     }
@@ -152,15 +163,15 @@ export default function Register({ status }) {
                                         </>
                                     }
                                 />
-                                <TextInput
+                                <PasswordInput
                                     id="password_confirmation"
-                                    type="password"
+                                    label="パスワード（確認用）"
                                     name="password_confirmation"
                                     value={data.password_confirmation}
-                                    placeholder="パスワード確認（6文字以上）"
-                                    className="mt-1 block w-full"
+                                    placeholder="パスワード確認（8文字以上）"
+                                    className="mt-1"
                                     autoComplete="new-password"
-                                    minLength={6}
+                                    minLength={8}
                                     onChange={(e) =>
                                         setData(
                                             "password_confirmation",
@@ -174,21 +185,45 @@ export default function Register({ status }) {
                                 />
                             </div>
 
+                            {/* 規約への同意 */}
+                            <div>
+                                <label className="flex items-start gap-2 text-sm text-gray-700">
+                                    <Checkbox
+                                        name="terms"
+                                        className="mt-0.5"
+                                        required
+                                        checked={data.terms}
+                                        onChange={(e) =>
+                                            setData("terms", e.target.checked)
+                                        }
+                                    />
+                                    <span>
+                                        <TermsLinks />
+                                        に同意する
+                                    </span>
+                                </label>
+                                <InputError
+                                    message={errors.terms}
+                                    className="mt-2"
+                                />
+                            </div>
+
                             {/* 登録ボタン */}
-                            <div className="flex items-center justify-between">
+                            <PrimaryButton
+                                className="w-full justify-center py-3 !text-base !tracking-normal bg-green-500 enabled:hover:bg-green-600 text-white"
+                                disabled={!canSubmit || processing}
+                            >
+                                登録する
+                            </PrimaryButton>
+
+                            <p className="text-center text-sm">
                                 <Link
                                     href={route("login")}
-                                    className="text-sm text-gray-600 underline hover:text-gray-900"
+                                    className="text-gray-600 underline hover:text-gray-900"
                                 >
                                     すでに登録済みの方はこちら
                                 </Link>
-                                <PrimaryButton
-                                    className="bg-green-500 hover:bg-green-600 text-white"
-                                    disabled={processing}
-                                >
-                                    登録
-                                </PrimaryButton>
-                            </div>
+                            </p>
                         </form>
                     </div>
                 </div>
