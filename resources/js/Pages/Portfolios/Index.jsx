@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Head, Link, router, usePage } from "@inertiajs/react";
 import ServiceLink from "@/Components/ServiceLink";
+import DeleteDialog from "@/Components/DeleteDialog";
 import AppLayout from "@/Layouts/AppLayout";
 import axios from "axios";
 import BookmarkButton from "@/Components/Bookmark/BookmarkButton";
@@ -47,24 +48,27 @@ export default function Index({
         type: flash.success ? "success" : flash.error ? "error" : null,
     });
 
-    const handleDelete = async (id) => {
-        if (!confirm("本当に削除しますか？")) return;
+    const [deleting, setDeleting] = useState(null); // 削除を確かめている作品
+
+    const handleDelete = async () => {
+        const { id } = deleting;
         try {
-            const res = await axios.delete(`/portfolio/${id}`);
-            if (res.data.success) {
-                setPortfolioList((prev) => prev.filter((p) => p.id !== id));
-                setPagination((prev) => ({ ...prev, total: prev.total - 1 }));
-                setFlashMessage({ message: res.data.message, type: "success" });
-            } else {
-                setFlashMessage({
-                    message: res.data.error || "削除に失敗しました",
-                    type: "error",
-                });
-            }
+            await axios.delete(`/portfolio/${id}`);
         } catch (err) {
-            console.error(err);
-            setFlashMessage({ message: "削除に失敗しました", type: "error" });
+            // すでに削除されていた（別のタブで消したなど）ときは、消せたものとして扱う
+            if (err.response?.status !== 404) {
+                throw new Error(
+                    err.response?.data?.error ||
+                        "削除できませんでした。時間をおいて、もう一度お試しください。"
+                );
+            }
         }
+        setPortfolioList((prev) => prev.filter((p) => p.id !== id));
+        setPagination((prev) => ({ ...prev, total: prev.total - 1 }));
+        setFlashMessage({
+            message: "ポートフォリオを削除しました",
+            type: "success",
+        });
     };
 
     const fetchPage = (page) => {
@@ -221,7 +225,7 @@ export default function Index({
                                     </Link>
                                     <button
                                         type="button"
-                                        onClick={() => handleDelete(p.id)}
+                                        onClick={() => setDeleting(p)}
                                         className="bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600 text-sm"
                                     >
                                         削除
@@ -237,6 +241,17 @@ export default function Index({
                         pagination={pagination}
                         onPageChange={fetchPage}
                     />
+                )}
+
+                {deleting && (
+                    <DeleteDialog
+                        title="このポートフォリオを削除しますか？"
+                        onDelete={handleDelete}
+                        onClose={() => setDeleting(null)}
+                    >
+                        「{deleting.title}
+                        」と、届いたレビュー・お気に入り・アクセス数が、まとめて削除されます。この操作は取り消せません。
+                    </DeleteDialog>
                 )}
             </div>
         </AppLayout>

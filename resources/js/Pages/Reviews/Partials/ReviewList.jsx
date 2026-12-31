@@ -7,7 +7,6 @@ export default function ReviewList({
     isOwner, // 自分の作品か（確認済みにできるのは投稿者だけ）
     portfolioId,
     onToggleChecked,
-    onDeleted,
     onEdit, // 編集ボタン用
     editingReviewId, // 追加: 現在編集中のレビューID
     onConfirmDelete, // 親から渡された削除確認の関数

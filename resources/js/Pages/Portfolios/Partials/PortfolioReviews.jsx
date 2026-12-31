@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import axios from "axios";
+import DeleteDialog from "@/Components/DeleteDialog";
 import ReviewForm from "@/Pages/Reviews/Partials/ReviewForm";
 import ReviewList from "@/Pages/Reviews/Partials/ReviewList";
 import ReviewChart from "@/Pages/Reviews/Partials/ReviewChart";
@@ -21,6 +22,7 @@ export default function ReviewIndex({
     );
     const [flashMessage, setFlashMessage] = useState(flash?.success || "");
     const [editingReview, setEditingReview] = useState(null);
+    const [deletingReviewId, setDeletingReviewId] = useState(null); // 削除を確かめているレビュー
 
     const userId = auth?.user?.id;
     const isOwner = userId === portfolio.user_id; // 自分の作品か
@@ -61,31 +63,25 @@ export default function ReviewIndex({
         );
     };
 
-    // レビュー削除確認
-    const handleConfirmDelete = (reviewId) => {
-        if (confirm("本当に削除しますか？")) {
-            handleDelete(reviewId);
-        }
-    };
-
-    // レビュー削除
-    const handleDelete = async (reviewId) => {
+    // レビュー削除（モーダルで確かめたあと）
+    const handleDelete = async () => {
+        const reviewId = deletingReviewId;
         try {
-            const response = await axios.delete(
+            await axios.delete(
                 `/portfolio/${portfolio.id}/reviews/${reviewId}`,
                 { headers: { "X-Requested-With": "XMLHttpRequest" } }
             );
-
-            if (response.data.success) {
-                setReviews((prev) => prev.filter((r) => r.id !== reviewId));
-                setFlashMessage("レビューを削除しました");
-            } else {
-                alert(response.data.message || "削除に失敗しました");
-            }
         } catch (err) {
-            console.error(err);
-            alert(err.response?.data?.message || "レビュー削除に失敗しました");
+            // 作品ごと削除されていたときも、消せたものとして扱う
+            if (err.response?.status !== 404) {
+                throw new Error(
+                    err.response?.data?.message ||
+                        "削除できませんでした。時間をおいて、もう一度お試しください。"
+                );
+            }
         }
+        setReviews((prev) => prev.filter((r) => r.id !== reviewId));
+        setFlashMessage("レビューを削除しました");
     };
 
     return (
@@ -122,11 +118,20 @@ export default function ReviewIndex({
                 isOwner={isOwner}
                 portfolioId={portfolio.id}
                 onToggleChecked={handleToggleChecked}
-                onDeleted={handleDelete}
                 onEdit={handleEdit} // 編集ボタン連携
                 editingReviewId={editingReview?.id}
-                onConfirmDelete={handleConfirmDelete} // 削除確認を親から渡す
+                onConfirmDelete={setDeletingReviewId} // 削除を確かめるモーダルを開く
             />
+
+            {deletingReviewId !== null && (
+                <DeleteDialog
+                    title="このレビューを削除しますか？"
+                    onDelete={handleDelete}
+                    onClose={() => setDeletingReviewId(null)}
+                >
+                    点数とコメントが削除されます。この操作は取り消せません。
+                </DeleteDialog>
+            )}
 
             {/* 自分の作品・レビュー済みの作品には、投稿欄の代わりに理由を出す */}
             {!editingReview && (isOwner || hasReviewed) && (
