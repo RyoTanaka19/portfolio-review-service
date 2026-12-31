@@ -28,7 +28,7 @@ const Home = () => {
             title: "ポートフォリオ",
             body: "あなたの熱意を込めて作成したポートフォリオを公開しましょう。",
             images: [
-                "/images/program-routine-mate.png",
+                "/images/clarify-me.png",
                 "/images/portfolio-review-service.png",
             ],
         },
