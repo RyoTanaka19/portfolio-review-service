@@ -512,15 +512,69 @@ test("作品の画像を選ぶと確認でき、外したり、保存できな�
     await expect(preview).toBeVisible(); // 選んだ画像は残る
 });
 
+test("点数だけのレビューもお知らせが届き、押すと作品が開き、読んだあとも残る", async ({ page, browser }) => {
+    const other = await (await browser.newContext()).newPage();
+    await login(other, "editor");
+    await other.goto("/portfolio/7");
+    await other.locator("#review-technical").selectOption("3");
+    await other.getByRole("button", { name: "レビューを投稿", exact: true }).click();
+    await expect(other.getByText("レビュー済みです")).toBeVisible();
+
+    await login(page, "owner");
+    const bell = page.getByRole("button", { name: /^お知らせ(（|$)/ });
+    const item = page.getByRole("button", { name: /さんから評価が届きました.*見本の作品7/s });
+    await expect(bell).toHaveAccessibleName(/未読/);
+
+    // 外を押すかEscキーで閉じる
+    for (const close of [() => page.keyboard.press("Escape"), () => page.mouse.click(5, 300)]) {
+        await bell.click();
+        await expect(item).toBeVisible();
+        await close();
+        await expect(item).toHaveCount(0);
+    }
+
+    await bell.click();
+    await expect(item).toContainText("たった今");
+    await item.click();
+    await expect(page).toHaveURL(/\/portfolio\/7#reviews$/);
+    await expect(page.getByRole("heading", { name: "レビュー", exact: true })).toBeInViewport();
+
+    // 一覧の画面から開いて「戻る」と、読んだことになっている
+    await other.getByRole("button", { name: "編集", exact: true }).click();
+    await other.locator("#review-technical").selectOption("5");
+    await other.getByRole("button", { name: "更新", exact: true }).click();
+    await expect(other.getByText("レビューを更新しました")).toBeVisible();
+    const changed = page.getByRole("button", { name: /評価を変更しました.*見本の作品7/s });
+    await page.goto("/notifications");
+    await expect(changed).toContainText("未読");
+    await changed.click();
+    await expect(page).toHaveURL(/#reviews$/);
+    await page.goBack();
+    await expect(changed).not.toContainText("未読");
+    await page.goto("/portfolio/7");
+
+    // 読んだあとも、一覧の画面に残る
+    await bell.click();
+    await page.getByRole("link", { name: "すべてのお知らせを見る" }).click();
+    await expect(page).toHaveURL(/\/notifications$/);
+    await expect(item).toBeVisible();
+    await expect(item).not.toContainText("未読");
+
+    const readAll = page.getByRole("button", { name: "すべて既読にする" });
+    if (await readAll.isEnabled()) await readAll.click();
+    await expect(readAll).toBeDisabled();
+    await expect(bell).toHaveAccessibleName("お知らせ");
+});
+
 test("スマホでも、お知らせとマイページを開け、下のボタンを押せる", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 667 });
     await login(page, "owner");
     await page.goto("/portfolio/1");
     await expect(page).toHaveTitle("見本の作品1 - PortfolioReview");
 
-    await page.getByRole("button", { name: "お知らせ" }).click();
-    await expect(page.getByText(/見本評価者.*レビュー|通知はありません/).first()).toBeInViewport({ ratio: 1 });
-    await page.getByRole("button", { name: "お知らせ" }).click();
+    await page.getByRole("button", { name: /^お知らせ(（|$)/ }).click();
+    await expect(page.getByRole("link", { name: "すべてのお知らせを見る" })).toBeInViewport({ ratio: 1 });
+    await page.getByRole("button", { name: /^お知らせ(（|$)/ }).click();
 
     // 下の帯に隠れていると、押せずに失敗する
     await page.getByRole("link", { name: "一覧に戻る" }).click();

@@ -99,7 +99,9 @@ class ReviewTest extends TestCase
         $this->assertSame(["{$this->reviewer->name}さんがレビューの評価を変更しました"], $messages());
 
         $update([...$this->input(5), 'comment' => '速いです']);
-        $this->assertStringContainsString('以前の内容: 使いやすいです → 現在の内容: 速いです', $messages()[1]);
+        $this->assertSame("{$this->reviewer->name}さんがレビューを更新しました", $messages()[1]);
+        $data = Notification::sent($this->owner, ReviewUpdated::class)->last()->toDatabase($this->owner);
+        $this->assertSame(['使いやすいです', '速いです'], [$data['old_comment'], $data['comment']]);
     }
 
     public function test_owner_is_not_notified_about_own_old_review(): void

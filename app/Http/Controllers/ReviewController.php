@@ -43,10 +43,8 @@ class ReviewController extends Controller
                 ...$values,
             ]);
 
-            // コメントがある場合、作品の投稿者に通知
-            if (!empty($review->comment)) {
-                $portfolio->user->notify(new ReviewCreated($review));
-            }
+            // 作品の投稿者に通知
+            $portfolio->user->notify(new ReviewCreated($review));
 
             // ランキングキャッシュを削除
             ReviewHelper::clearRankingCache();
@@ -183,7 +181,7 @@ class ReviewController extends Controller
 
             // コメントか点数が変わったとき、作品の投稿者に通知（自分の作品への古いレビューなら送らない）
             $changed = $review->wasChanged(['comment', 'technical', 'usability', 'design', 'user_focus']);
-            if ($changed && !empty($review->comment) && $review->user_id !== $portfolio->user_id) {
+            if ($changed && $review->user_id !== $portfolio->user_id) {
                 $portfolio->user->notify(new ReviewUpdated($review, $oldComment));
             }
 

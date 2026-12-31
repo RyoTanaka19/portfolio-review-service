@@ -94,7 +94,7 @@ export default function ReviewIndex({
     };
 
     return (
-        <div className="mt-6 mb-6">
+        <div id="reviews" className="mt-6 mb-6 scroll-mt-20">
             {flashMessage && (
                 <FlashMessage
                     message={flashMessage}

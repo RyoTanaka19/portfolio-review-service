@@ -21,25 +21,22 @@ class ReviewUpdated extends Notification
 
     public function via($notifiable)
     {
-        if (empty($this->review->comment)) {
-            return [];
-        }
-
         return ['database'];
     }
 
     public function toDatabase($notifiable)
     {
-        $old = $this->oldComment ?: '(未入力)';
         $new = $this->review->comment;
         $name = $this->review->user->name;
+        $scoreOnly = $this->oldComment === $new;
 
         return [
             'review_id' => $this->review->id,
             'portfolio_id' => $this->review->portfolio_id,
-            'message' => $this->oldComment === $new
-                ? "{$name}さんがレビューの評価を変更しました" // 点数だけ変わったとき
-                : "{$name}さんがレビューを更新しました。以前の内容: {$old} → 現在の内容: {$new}",
+            'message' => $scoreOnly
+                ? "{$name}さんがレビューの評価を変更しました"
+                : "{$name}さんがレビューを更新しました",
+            'old_comment' => $scoreOnly ? null : ($this->oldComment ?: '(未入力)'),
             'rating' => $this->review->rating,
             'comment' => $new,
         ];
