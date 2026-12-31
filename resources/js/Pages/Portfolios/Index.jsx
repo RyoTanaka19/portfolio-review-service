@@ -219,14 +219,14 @@ export default function Index({
                                 <div className="px-4 pb-4 flex justify-end gap-2">
                                     <Link
                                         href={`/portfolios/${p.id}/edit`}
-                                        className="bg-blue-400 text-white px-3 py-1 rounded hover:bg-blue-500 text-sm"
+                                        className="bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700 text-sm"
                                     >
                                         編集
                                     </Link>
                                     <button
                                         type="button"
                                         onClick={() => setDeleting(p)}
-                                        className="bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600 text-sm"
+                                        className="bg-red-600 text-white px-3 py-1 rounded hover:bg-red-700 text-sm"
                                     >
                                         削除
                                     </button>

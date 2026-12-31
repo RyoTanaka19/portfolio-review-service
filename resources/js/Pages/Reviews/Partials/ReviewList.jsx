@@ -60,25 +60,25 @@ export default function ReviewList({
                                     auth.id === review.user.id &&
                                     review.id !== editingReviewId && ( // ← 追加: 編集中は非表示
                                         <div className="flex gap-2">
-                                            <button
-                                                onClick={() =>
-                                                    onConfirmDelete(review.id)
-                                                }
-                                                className="px-3 py-1 bg-red-500 text-white rounded hover:bg-red-600"
-                                            >
-                                                削除
-                                            </button>
-
                                             {onEdit && (
                                                 <button
                                                     onClick={() =>
                                                         onEdit(review)
                                                     }
-                                                    className="px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600"
+                                                    className="px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700"
                                                 >
                                                     編集
                                                 </button>
                                             )}
+
+                                            <button
+                                                onClick={() =>
+                                                    onConfirmDelete(review.id)
+                                                }
+                                                className="px-3 py-1 bg-red-600 text-white rounded hover:bg-red-700"
+                                            >
+                                                削除
+                                            </button>
                                         </div>
                                     )}
                             </div>
