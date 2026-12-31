@@ -14,6 +14,7 @@ export default function Index({ portfolios, auth, allTags = [], flash = {} }) {
         last_page: portfolios.last_page || 1,
         next_page_url: portfolios.next_page_url || null,
         prev_page_url: portfolios.prev_page_url || null,
+        total: portfolios.total || 0,
         filters: {},
     });
 
@@ -28,6 +29,7 @@ export default function Index({ portfolios, auth, allTags = [], flash = {} }) {
             const res = await axios.delete(`/portfolio/${id}`);
             if (res.data.success) {
                 setPortfolioList((prev) => prev.filter((p) => p.id !== id));
+                setPagination((prev) => ({ ...prev, total: prev.total - 1 }));
                 setFlashMessage({ message: res.data.message, type: "success" });
             } else {
                 setFlashMessage({
@@ -43,7 +45,13 @@ export default function Index({ portfolios, auth, allTags = [], flash = {} }) {
 
     const fetchPage = (page) => {
         if (!page) return;
-        router.get(`/portfolios?page=${page}`, pagination.filters || {}, {
+        // 検索したあとは、絞り込んだままページを移る
+        const filters = pagination.filters || {};
+        const path =
+            filters.user_name || filters.tag
+                ? "/portfolios/search"
+                : "/portfolios";
+        router.get(path, { ...filters, page }, {
             preserveState: true,
             onSuccess: (pageData) => {
                 const props = pageData.props.portfolios;
@@ -53,6 +61,7 @@ export default function Index({ portfolios, auth, allTags = [], flash = {} }) {
                     last_page: props.last_page,
                     next_page_url: props.next_page_url,
                     prev_page_url: props.prev_page_url,
+                    total: props.total,
                     filters: pagination.filters,
                 });
             },
@@ -79,7 +88,7 @@ export default function Index({ portfolios, auth, allTags = [], flash = {} }) {
                     <PortfolioSearch
                         allTags={allTags}
                         filters={pagination.filters}
-                        portfolioList={portfolioList}
+                        total={pagination.total}
                         setPortfolioList={setPortfolioList}
                         setPagination={setPagination}
                     />

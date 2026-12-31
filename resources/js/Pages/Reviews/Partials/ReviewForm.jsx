@@ -139,6 +139,12 @@ export default function ReviewForm({
             <div className="grid grid-cols-2 gap-4">
                 {["技術力", "使いやすさ", "デザイン性", "ユーザー目線"].map(
                     (label, index) => {
+                        const keys = [
+                            "technical",
+                            "usability",
+                            "design",
+                            "user_focus",
+                        ];
                         const stateSetters = [
                             setTechnical,
                             setUsability,
@@ -172,6 +178,11 @@ export default function ReviewForm({
                                         </option>
                                     ))}
                                 </select>
+                                {errors[keys[index]] && (
+                                    <p className="text-red-500 mt-1">
+                                        {errors[keys[index]]}
+                                    </p>
+                                )}
                             </div>
                         );
                     }

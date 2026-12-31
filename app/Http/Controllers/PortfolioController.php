@@ -177,9 +177,11 @@ class PortfolioController extends Controller
                 'message' => 'ポートフォリオを削除しました',
             ], 200);
         } catch (\Exception $e) {
+            report($e); // 詳しい内容は記録にだけ残す
+
             return response()->json([
                 'success' => false,
-                'error' => '削除中にエラーが発生しました: ' . $e->getMessage(),
+                'error' => '削除中にエラーが発生しました',
             ], 500);
         }
     }

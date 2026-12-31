@@ -5,7 +5,7 @@ import UserAutocomplete from "@/Components/AutoComplete/UserAutoComplete";
 export default function PortfolioSearch({
     allTags = [],
     filters = {},
-    portfolioList,
+    total, // 全ページを合わせた件数
     setPortfolioList,
     setPagination,
 }) {
@@ -31,6 +31,7 @@ export default function PortfolioSearch({
                         last_page: props.last_page,
                         next_page_url: props.next_page_url,
                         prev_page_url: props.prev_page_url,
+                        total: props.total,
                         filters: { user_name: userNameFilter, tag: tagFilter },
                     });
 
@@ -88,8 +89,8 @@ export default function PortfolioSearch({
                     {/* 検索結果が表示されるタイミングで、件数を表示 */}
                     {searching ? (
                         <p>検索中...</p> // 検索中は「検索中...」と表示
-                    ) : portfolioList.length > 0 ? (
-                        <p>{portfolioList.length} 件の検索結果があります</p>
+                    ) : total > 0 ? (
+                        <p>{total} 件の検索結果があります</p>
                     ) : (
                         <p>検索結果0件</p>
                     )}

@@ -6,6 +6,10 @@ return [
     'max' => [
         'string' => ':attribute は :max 文字以下で入力してください。',
     ],
+    'integer' => ':attribute は整数で入力してください。',
+    'between' => [
+        'numeric' => ':attribute は :min から :max の間で入力してください。',
+    ],
     'confirmed' => ':attribute が確認用と一致しません。',
     'unique' => ':attribute は既に登録されています。',
 
@@ -22,5 +26,12 @@ return [
         'description' => 'サービス概要',
         'target_users' => 'ターゲットユーザー',
         'service_issues' => '悩み・相談したいこと',
+
+        // レビューフォーム
+        'comment' => 'コメント',
+        'technical' => '技術力',
+        'usability' => '使いやすさ',
+        'design' => 'デザイン性',
+        'user_focus' => 'ユーザー目線',
     ],
 ];

@@ -117,10 +117,11 @@ class AdviceController extends Controller
             $advice->delete();
             return response()->json(['message' => 'アドバイスを削除しました']); // 成功メッセージ
         } catch (\Exception $e) {
-            // 削除中にエラーが発生した場合
+            // 削除中にエラーが発生した場合（詳しい内容は記録にだけ残す）
+            report($e);
+
             return response()->json([
-                'error' => '削除中にエラーが発生しました', // エラーメッセージ
-                'exception_message' => $e->getMessage() // 例外の詳細
+                'error' => '削除中にエラーが発生しました',
             ], 500);
         }
     }
