@@ -153,6 +153,25 @@ class PortfolioActivityTest extends TestCase
         $this->assertSame([null, 'このレビューは削除されました', null, null], [$first()['url'], $first()['gone'], $first()['comment'], $first()['old_comment']]);
     }
 
+    public function test_home_shows_own_numbers_and_works_waiting_for_review(): void
+    {
+        $this->get('/')->assertInertia(fn ($page) => $page->missing('stats')->missing('phpVersion')->missing('laravelVersion'));
+
+        $mine = $this->portfolio();
+        $this->review($mine, ['rating' => 4, 'comment' => null]);
+        $mine->reviews()->create(['user_id' => $this->owner->id, 'rating' => 5]); // 昔の、自分で書いたレビュー
+        $other = fn (array $data = []) => tap($this->portfolio())->update(['user_id' => $this->visitor->id] + $data);
+        $waiting = $other();
+        $other(['service_closed' => true]);
+        $reviewed = $other();
+        $this->review($reviewed, ['rating' => 3, 'comment' => null]);
+
+        $this->actingAs($this->owner)->get('/')->assertInertia(fn ($page) => $page
+            ->where('stats', ['portfolios' => 1, 'reviews' => 1, 'unread' => 0])
+            ->has('waiting', 1)->where('waiting.0.id', $waiting->id)
+            ->has('latest', 3)->where('latest.0.id', $reviewed->id));
+    }
+
     public function test_access_is_counted_once_a_day_per_user(): void
     {
         $portfolio = $this->portfolio();

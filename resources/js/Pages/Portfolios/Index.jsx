@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Head, Link, router, usePage } from "@inertiajs/react";
-import AverageRating from "@/Components/AverageRating";
+import PortfolioCard from "@/Components/PortfolioCard";
 import ServiceLink from "@/Components/ServiceLink";
 import DeleteDialog from "@/Components/DeleteDialog";
 import AppLayout from "@/Layouts/AppLayout";
@@ -109,83 +109,26 @@ export default function Index({
                 {/* ポートフォリオ一覧 */}
                 <main className="px-4 md:px-8 py-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                     {portfolioList?.map((p) => (
-                        <div
-                            key={p.id}
-                            className="bg-white flex flex-col rounded shadow hover:shadow-lg transition duration-200 overflow-hidden"
-                        >
-                            {/* OGP画像 */}
-                            <Link
-                                href={`/portfolio/${p.id}`}
-                                className="w-full h-48 bg-gray-200 flex items-center justify-center overflow-hidden"
-                            >
-                                {p.image_url ? (
-                                    <img
-                                        src={p.image_url}
-                                        alt={p.title}
-                                        className="w-full h-full object-cover"
+                        <PortfolioCard key={p.id} portfolio={p}>
+                            <div className="mt-2 flex justify-between items-center">
+                                <ServiceLink portfolio={p} />
+                                {auth?.user && (
+                                    <BookmarkButton
+                                        portfolioId={p.id}
+                                        initialBookmarked={
+                                            p.is_bookmarked || false
+                                        }
+                                        onToggle={(_, msg) =>
+                                            setFlashMessage({
+                                                message: msg,
+                                                type: "success",
+                                            })
+                                        }
                                     />
-                                ) : (
-                                    <span className="text-gray-600">
-                                        画像はありません
-                                    </span>
                                 )}
-                            </Link>
-
-                            {/* 内容部分 */}
-                            <div className="p-4 flex flex-col flex-1 gap-2">
-                                <Link
-                                    href={`/portfolio/${p.id}`}
-                                    className="font-bold text-lg text-blue-500 hover:underline line-clamp-2"
-                                >
-                                    {p.title}
-                                </Link>
-
-                                <Link
-                                    href={`/profile/${p.user_id}`}
-                                    className="text-sm text-gray-500 hover:underline"
-                                >
-                                    {p.user_name}
-                                </Link>
-
-                                {/* タグ */}
-                                {p.tags?.length > 0 && (
-                                    <div className="flex flex-wrap gap-2 mt-auto">
-                                        {p.tags.map((tag, idx) => (
-                                            <span
-                                                key={idx}
-                                                className="bg-blue-200 text-blue-800 px-2 py-1 rounded text-xs cursor-default"
-                                            >
-                                                {tag}
-                                            </span>
-                                        ))}
-                                    </div>
-                                )}
-
-                                {/* 総合評価 */}
-                                <div className="mt-2">
-                                    <AverageRating reviews={p.reviews} />
-                                </div>
-
-                                <div className="mt-2 flex justify-between items-center">
-                                    <ServiceLink portfolio={p} />
-                                    {auth?.user && (
-                                        <BookmarkButton
-                                            portfolioId={p.id}
-                                            initialBookmarked={
-                                                p.is_bookmarked || false
-                                            }
-                                            onToggle={(_, msg) =>
-                                                setFlashMessage({
-                                                    message: msg,
-                                                    type: "success",
-                                                })
-                                            }
-                                        />
-                                    )}
-                                </div>
                             </div>
                             {auth?.user && auth.user.id === p.user_id && (
-                                <div className="px-4 pb-4 flex justify-end gap-2">
+                                <div className="mt-2 flex justify-end gap-2">
                                     <Link
                                         href={`/portfolios/${p.id}/edit`}
                                         className="bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700 text-sm"
@@ -201,7 +144,7 @@ export default function Index({
                                     </button>
                                 </div>
                             )}
-                        </div>
+                        </PortfolioCard>
                     ))}
                 </main>
 

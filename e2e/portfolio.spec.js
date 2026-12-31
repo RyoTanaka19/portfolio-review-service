@@ -513,6 +513,7 @@ test("作品の画像を選ぶと確認でき、外したり、保存できな�
 });
 
 test("点数だけのレビューもお知らせが届き、押すと作品が開き、読んだあとも残る", async ({ page, browser }) => {
+    test.slow(); // お知らせが届くのを待つ
     const other = await (await browser.newContext()).newPage();
     await login(other, "editor");
     await other.goto("/portfolio/7");
@@ -564,6 +565,15 @@ test("点数だけのレビューもお知らせが届き、押すと作品が�
     if (await readAll.isEnabled()) await readAll.click();
     await expect(readAll).toBeDisabled();
     await expect(bell).toHaveAccessibleName("お知らせ");
+
+    // トップ画面の件数は、開いたままでもベルと一緒に変わる
+    await page.goto("/");
+    const unread = page.getByRole("link", { name: /未読のお知らせ/ });
+    await expect(unread).toContainText("0 件");
+    await other.getByRole("button", { name: "編集", exact: true }).click();
+    await other.locator("#review-technical").selectOption("4");
+    await other.getByRole("button", { name: "更新", exact: true }).click();
+    await expect(unread).toContainText("1 件", { timeout: 10000 });
 });
 
 test("スマホでも、お知らせとマイページを開け、下のボタンを押せる", async ({ page }) => {
@@ -711,6 +721,17 @@ test("トップ画面から、規約を開いたり、ログアウトしたり�
 
     await login(page, "owner");
     await page.goto("/");
+    await expect(page.getByRole("link", { name: /投稿した作品/ })).toHaveAttribute("href", /\/profile\/\d+$/);
+    await expect(page.getByRole("link", { name: /未読のお知らせ/ })).toHaveAttribute("href", "/notifications");
+    // 自分の作品は、レビューを待っている作品に出さない（ほかの人の作品があるかは、前のテストで変わる）
+    await expect(page.getByRole("region", { name: "レビューを待っている作品" }).getByText("見本作者", { exact: true })).toHaveCount(0);
+    await expect(page.getByRole("region", { name: "新しい作品" }).getByText("見本作者", { exact: true }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: "ポートフォリオ投稿" })).toHaveCount(0); // ヘッダーにあるので、出さない
+    await expect(page.getByRole("link", { name: "最初の作品を投稿する" })).toHaveCount(0); // まだ投稿していない人にだけ出す
+    await page.getByRole("link", { name: "すべての作品を見る" }).click();
+    await expect(page).toHaveURL(/\/portfolios$/);
+    await page.goto("/");
+    await expect(page.getByRole("region", { name: "新しい作品" }).getByRole("img").or(page.getByRole("region", { name: "新しい作品" }).getByText("画像はありません"))).toHaveCount(3);
     await page.getByRole("button", { name: "見本作者" }).click();
     await page.getByRole("button", { name: "ログアウト" }).click();
     await expect(page.getByRole("link", { name: "ログイン" })).toBeVisible();

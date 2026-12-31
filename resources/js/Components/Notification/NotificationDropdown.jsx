@@ -23,6 +23,12 @@ export default function NotificationDropdown({ user }) {
                 if (stopped) return;
                 setNotifications(data.notifications);
                 setUnread(data.unread);
+                // トップ画面の件数を、ベルに合わせる
+                window.dispatchEvent(
+                    new CustomEvent("notifications-unread", {
+                        detail: data.unread,
+                    })
+                );
 
                 // 新しく届いたら、お知らせの一覧の画面にも伝える
                 const id = data.notifications[0]?.id ?? null;

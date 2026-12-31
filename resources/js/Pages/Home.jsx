@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from "react";
-import { Head, Link, usePage } from "@inertiajs/react";
+import { Head, usePage } from "@inertiajs/react";
 import AOS from "aos";
 import "aos/dist/aos.css";
 import AppLayout from "@/Layouts/AppLayout";
+import Dashboard from "@/Pages/Home/Partials/Dashboard";
 import FlashMessage from "@/Components/FlashMessage/FlashMessage";
 
-const Home = () => {
+const Home = ({ stats, waiting, latest }) => {
     const { auth, flash = {} } = usePage().props;
     const [flashMessage, setFlashMessage] = useState(flash.flash || "");
 
@@ -46,7 +47,9 @@ const Home = () => {
 
     return (
         <AppLayout>
-            <div className="flex flex-col items-center justify-center min-h-screen relative py-12">
+            <div className={`flex flex-col items-center relative ${
+                    auth.user ? "py-8" : "py-12"
+                }`}>
                 <Head title="トップ" />
 
                 {flashMessage && (
@@ -57,8 +60,14 @@ const Home = () => {
                     />
                 )}
 
-                <div className="text-center mb-12 px-4">
-                    <h1 className="text-3xl md:text-5xl font-bold text-purple-600">
+                <div className="text-center mb-8 px-4">
+                    <h1
+                        className={`font-bold text-purple-600 ${
+                            auth.user
+                                ? "text-2xl md:text-3xl"
+                                : "text-3xl md:text-5xl"
+                        }`}
+                    >
                         <span className="inline-block">ポートフォリオ</span>
                         <span className="inline-block">レビューサービス</span>
                     </h1>
@@ -66,20 +75,12 @@ const Home = () => {
 
                 {/* ログインしていない人は、ヘッダーのボタンから進む */}
                 {auth.user && (
-                    <div className="flex flex-wrap justify-center gap-4 mb-12 px-4">
-                        <Link
-                            href={route("portfolios.create")}
-                            className="btn py-2 px-4 bg-blue-400 text-white rounded-md"
-                        >
-                            ポートフォリオ投稿
-                        </Link>
-                        <Link
-                            href={route("portfolios.index")}
-                            className="btn py-2 px-4 bg-purple-500 text-white rounded-md"
-                        >
-                            ポートフォリオ一覧
-                        </Link>
-                    </div>
+                    <Dashboard
+                        userId={auth.user.id}
+                        stats={stats}
+                        waiting={waiting}
+                        latest={latest}
+                    />
                 )}
 
                 {/* 未ログイン時のみアニメーション表示 */}
