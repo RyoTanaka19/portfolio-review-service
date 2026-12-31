@@ -65,7 +65,7 @@ export default function RankingList({
                                         <div
                                             className={`text-sm ${colors.reviews}`}
                                         >
-                                            {p.reviews_count} 件のレビュー
+                                            {p.review_count} 件のレビュー
                                         </div>
                                     </div>
                                 </div>

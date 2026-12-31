@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Portfolio;
+use App\Models\Tag;
 use App\Models\User;
 use App\Services\OgImageFetcher;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -23,6 +24,7 @@ class OgImageTest extends TestCase
     {
         parent::setUp();
         Http::preventStrayRequests();
+        Tag::create(['name' => 'PHP']);
 
         // ホスト名の調べ先だけを差し替える
         $this->app->bind(OgImageFetcher::class, fn () => new class extends OgImageFetcher
