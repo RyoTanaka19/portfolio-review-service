@@ -7,6 +7,21 @@ import PortfolioSearch from "@/Pages/Portfolios/Partials/PortfolioSearch";
 import FlashMessage from "@/Components/FlashMessage/FlashMessage";
 import Pagination from "@/Components/Pagination/Pagination";
 
+const average = (values) =>
+    values.reduce((sum, value) => sum + value, 0) / values.length;
+
+// 総合評価（1件ごとに、評価された項目の平均を出し、さらに全件で平均する）
+const averageRating = (reviews) =>
+    average(
+        reviews.map((r) =>
+            average(
+                [r.technical, r.usability, r.design, r.user_focus].filter(
+                    (score) => score !== null
+                )
+            )
+        )
+    ).toFixed(1);
+
 export default function Index({
     portfolios,
     filters = {},
@@ -108,26 +123,22 @@ export default function Index({
                             className="bg-white flex flex-col rounded shadow hover:shadow-lg transition duration-200 overflow-hidden"
                         >
                             {/* OGP画像 */}
-                            <div className="w-full h-48 bg-gray-200 flex items-center justify-center overflow-hidden">
+                            <Link
+                                href={`/portfolio/${p.id}`}
+                                className="w-full h-48 bg-gray-200 flex items-center justify-center overflow-hidden"
+                            >
                                 {p.image_url ? (
-                                    <Link
-                                        href={`/portfolio/${p.id}`}
-                                        className="w-full h-full block"
-                                    >
-                                        <img
-                                            src={p.image_url}
-                                            alt={p.title}
-                                            className="w-full h-full object-cover"
-                                        />
-                                    </Link>
+                                    <img
+                                        src={p.image_url}
+                                        alt={p.title}
+                                        className="w-full h-full object-cover"
+                                    />
                                 ) : (
-                                    <div className="w-full h-full flex items-center justify-center px-2">
-                                        <span className="text-gray-500 text-base text-center">
-                                            OGP画像なし
-                                        </span>
-                                    </div>
+                                    <span className="text-gray-600">
+                                        画像はありません
+                                    </span>
                                 )}
-                            </div>
+                            </Link>
 
                             {/* 内容部分 */}
                             <div className="p-4 flex flex-col flex-1 gap-2">
@@ -162,45 +173,18 @@ export default function Index({
                                 {/* 総合評価 */}
                                 <div className="mt-2">
                                     {p.reviews?.length > 0 ? (
-                                        <span className="inline-block px-3 py-1 bg-orange-400 text-white rounded text-sm font-medium">
-                                            総合評価:{" "}
-                                            {(
-                                                p.reviews
-                                                    .map(
-                                                        (r) =>
-                                                            [
-                                                                r.technical,
-                                                                r.usability,
-                                                                r.design,
-                                                                r.user_focus,
-                                                            ]
-                                                                .filter(
-                                                                    (v) =>
-                                                                        v !==
-                                                                        null
-                                                                )
-                                                                .reduce(
-                                                                    (a, b) =>
-                                                                        a + b,
-                                                                    0
-                                                                ) /
-                                                            [
-                                                                r.technical,
-                                                                r.usability,
-                                                                r.design,
-                                                                r.user_focus,
-                                                            ].filter(
-                                                                (v) =>
-                                                                    v !== null
-                                                            ).length
-                                                    )
-                                                    .reduce(
-                                                        (sum, v) => sum + v,
-                                                        0
-                                                    ) / p.reviews.length
-                                            ).toFixed(1)}{" "}
-                                            / 5
-                                        </span>
+                                        <p className="text-gray-600">
+                                            <span className="font-bold text-orange-700">
+                                                <span aria-hidden="true">
+                                                    ★{" "}
+                                                </span>
+                                                <span className="sr-only">
+                                                    総合評価{" "}
+                                                </span>
+                                                {averageRating(p.reviews)}
+                                            </span>{" "}
+                                            / 5（{p.reviews.length}件）
+                                        </p>
                                     ) : (
                                         <p className="text-gray-500">
                                             まだ、レビューがありません

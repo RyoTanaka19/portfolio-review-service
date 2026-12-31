@@ -83,7 +83,7 @@ export default function RankingList({
                                         </Link>
                                     ) : (
                                         <span className="text-gray-500 text-sm text-center">
-                                            OGP画像なし
+                                            画像はありません
                                         </span>
                                     )}
                                 </div>
