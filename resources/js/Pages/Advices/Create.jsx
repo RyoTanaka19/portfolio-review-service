@@ -3,7 +3,19 @@ import { Link } from "@inertiajs/react";
 import AppLayout from "@/Layouts/AppLayout";
 import FlashMessage from "@/Components/FlashMessage/FlashMessage";
 
-export default function Create() {
+// 文字数の上限（AdviceController の検証と合わせる）
+const LIMITS = {
+    service_name: 100,
+    description: 1000,
+    target_users: 200,
+    service_issues: 1000,
+};
+
+const FAILED_MESSAGE =
+    "うまく答えられませんでした。時間をおいて、もう一度お試しください。";
+
+export default function Create({ remaining: initialRemaining }) {
+    const [remaining, setRemaining] = useState(initialRemaining);
     const [form, setForm] = useState({
         service_name: "",
         description: "",
@@ -14,7 +26,7 @@ export default function Create() {
     const [loading, setLoading] = useState(false);
     const [errors, setErrors] = useState({});
     const [flashMessage, setFlashMessage] = useState("");
-    const [flashType, setFlashType] = useState("success"); // success or error
+    const [submitError, setSubmitError] = useState("");
 
     const handleChange = (e) => {
         setForm({ ...form, [e.target.name]: e.target.value });
@@ -26,12 +38,14 @@ export default function Create() {
         setAdvice("");
         setErrors({});
         setFlashMessage("");
+        setSubmitError("");
 
         try {
             const res = await fetch("/advices", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
+                    Accept: "application/json",
                     "X-CSRF-TOKEN": document
                         .querySelector('meta[name="csrf-token"]')
                         .getAttribute("content"),
@@ -41,37 +55,39 @@ export default function Create() {
 
             const data = await res.json();
 
+            if (typeof data.remaining === "number") {
+                setRemaining(data.remaining);
+            }
+
             if (!res.ok) {
                 if (res.status === 422) {
                     setErrors(data.errors || {});
                 } else {
-                    setFlashType("error");
-                    setFlashMessage(data.error || "AIからの応答に失敗しました");
+                    setSubmitError(data.error || FAILED_MESSAGE);
                 }
                 return;
             }
 
             setAdvice(data.advice || "");
             if (data.flashMessage) {
-                setFlashType("success");
                 setFlashMessage(data.flashMessage);
             }
-        } catch (err) {
-            setFlashType("error");
-            setFlashMessage(err.message || "エラーが発生しました");
+        } catch {
+            setSubmitError(FAILED_MESSAGE);
         } finally {
             setLoading(false);
         }
     };
 
-    const renderError = (field) => {
-        if (errors && errors[field]) {
-            return (
-                <p className="text-red-500 text-sm mt-1">{errors[field][0]}</p>
-            );
-        }
-        return null;
-    };
+    // 入力欄の下に、エラーと文字数を出す
+    const renderNote = (field) => (
+        <div className="flex justify-between gap-4 mt-1 text-sm">
+            <p className="text-red-500">{errors[field]?.[0]}</p>
+            <p className="shrink-0 text-gray-500">
+                {form[field].length} / {LIMITS[field]}文字
+            </p>
+        </div>
+    );
 
     return (
         <AppLayout>
@@ -85,7 +101,7 @@ export default function Create() {
                     {/* フラッシュメッセージ */}
                     <FlashMessage
                         message={flashMessage}
-                        type={flashType}
+                        type="success"
                         onClose={() => setFlashMessage("")}
                     />
 
@@ -99,12 +115,13 @@ export default function Create() {
                             <input
                                 type="text"
                                 name="service_name"
+                                maxLength={LIMITS.service_name}
                                 value={form.service_name}
                                 onChange={handleChange}
                                 className="w-full border border-gray-300 p-3 rounded focus:outline-none focus:ring-2 focus:ring-blue-400"
                                 placeholder="例: アドバイスをしてもらいたいサービス名"
                             />
-                            {renderError("service_name")}
+                            {renderNote("service_name")}
                         </div>
 
                         {/* サービス概要 */}
@@ -115,13 +132,14 @@ export default function Create() {
                             </label>
                             <textarea
                                 name="description"
+                                maxLength={LIMITS.description}
                                 value={form.description}
                                 onChange={handleChange}
                                 className="w-full border border-gray-300 p-3 rounded focus:outline-none focus:ring-2 focus:ring-blue-400"
                                 rows={4}
                                 placeholder="例: このサービスの特徴や目的"
                             />
-                            {renderError("description")}
+                            {renderNote("description")}
                         </div>
 
                         {/* ターゲットユーザー */}
@@ -133,12 +151,13 @@ export default function Create() {
                             <input
                                 type="text"
                                 name="target_users"
+                                maxLength={LIMITS.target_users}
                                 value={form.target_users}
                                 onChange={handleChange}
                                 className="w-full border border-gray-300 p-3 rounded focus:outline-none focus:ring-2 focus:ring-blue-400"
                                 placeholder="例: 学生、社会人など"
                             />
-                            {renderError("target_users")}
+                            {renderNote("target_users")}
                         </div>
 
                         {/* 悩み・相談したいこと */}
@@ -149,19 +168,42 @@ export default function Create() {
                             </label>
                             <textarea
                                 name="service_issues"
+                                maxLength={LIMITS.service_issues}
                                 value={form.service_issues}
                                 onChange={handleChange}
                                 className="w-full border border-gray-300 p-3 rounded focus:outline-none focus:ring-2 focus:ring-blue-400"
                                 rows={4}
                                 placeholder="例: サービス改善のアイデアが欲しい"
                             />
-                            {renderError("service_issues")}
+                            {renderNote("service_issues")}
                         </div>
+
+                        {submitError && (
+                            <p
+                                role="alert"
+                                className="p-3 bg-red-50 border border-red-200 rounded text-red-600"
+                            >
+                                {submitError}
+                            </p>
+                        )}
+
+                        {/* 今日の残り回数（上限のエラーと重ねて出さない） */}
+                        {remaining > 0 ? (
+                            <p className="text-center text-gray-700">
+                                今日はあと{remaining}回使えます
+                            </p>
+                        ) : (
+                            !submitError && (
+                                <p className="text-center text-gray-700">
+                                    今日の回数の上限になりました。明日またお試しください。
+                                </p>
+                            )
+                        )}
 
                         <button
                             type="submit"
-                            className="w-full py-3 bg-green-500 text-white font-semibold rounded hover:bg-green-600 transition-colors duration-200 flex items-center justify-center"
-                            disabled={loading}
+                            className="w-full py-3 bg-green-500 text-white font-semibold rounded hover:bg-green-600 transition-colors duration-200 flex items-center justify-center disabled:bg-gray-400 disabled:hover:bg-gray-400"
+                            disabled={loading || remaining <= 0}
                         >
                             {loading && (
                                 <svg

@@ -21,6 +21,6 @@ return [
         'service_name' => 'サービス名',
         'description' => 'サービス概要',
         'target_users' => 'ターゲットユーザー',
-        'service_issues' => '悩み・相談内容',
+        'service_issues' => '悩み・相談したいこと',
     ],
 ];

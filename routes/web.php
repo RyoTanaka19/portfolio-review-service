@@ -135,7 +135,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // AIアドバイス
     Route::get('/advices', [AdviceController::class, 'index'])->name('advices.index');
     Route::get('/advices/create', [AdviceController::class, 'create'])->name('advices.create');
-    Route::post('/advices', [AdviceController::class, 'store'])->name('api.advices.store');
+    // 失敗は1日の回数に数えないため、続けて何度も送られないように1分10回までにする
+    Route::post('/advices', [AdviceController::class, 'store'])->middleware('throttle:10,1')->name('api.advices.store');
     Route::delete('/advices/{id}', [AdviceController::class, 'destroy'])->name('api.advices.destroy');
 
     // プロフィール
